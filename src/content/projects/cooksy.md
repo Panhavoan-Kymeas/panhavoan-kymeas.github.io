@@ -8,7 +8,7 @@ role: University project
 timeline: "Nov 2025"
 stack: [Kotlin, Jetpack Compose, Room, Hilt, Retrofit]
 links:
-  source: "https://github.com/Panhavoan-Kymeas/recipe-app-android-A1-B-KymeasPanhavoan"
+  source: "https://github.com/Panhavoan-Kymeas/cooksy"
 architecture: [compose screen, viewmodel, repository, room + api]
 highlight: 2
 caption: "The repository decides whether a recipe comes from the phone or from the API."
