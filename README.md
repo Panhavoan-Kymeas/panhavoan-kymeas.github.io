@@ -23,13 +23,5 @@ npm run preview   # serve the build locally
 
 ## Deploy
 
-The build is plain static files in `dist/`. Settings for each host:
-
-| Host | Build command | Output directory |
-|---|---|---|
-| Cloudflare Pages | `npm run build` | `dist` |
-| Netlify | `npm run build` | `dist` |
-| Vercel | `npm run build` | `dist` (detected automatically as Astro) |
-
-Push the repo to GitHub, import it in the host's dashboard, and enter the settings above.
-Set the Node version to 22 if the host asks (env var `NODE_VERSION=22`).
+Live at [panhavoan-kymeas.github.io](https://panhavoan-kymeas.github.io). Every push to `main` builds the site and
+puts it on GitHub Pages (`.github/workflows/deploy.yml`).

@@ -36,9 +36,9 @@ const codeHeader = {
 };
 
 export default defineConfig({
-  // TODO: set this to your real domain. Astro uses it for canonical URLs,
+  // The live address. Change it if you move to your own domain. Astro uses it for canonical URLs,
   // Open Graph tags, the sitemap and the RSS feed.
-  site: 'https://example.com',
+  site: 'https://panhavoan-kymeas.github.io',
 
   // Integrations add features to Astro: MDX lets posts use components,
   // sitemap writes /sitemap-index.xml at build time.
