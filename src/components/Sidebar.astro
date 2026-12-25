@@ -1,0 +1,319 @@
+---
+// Left sidebar, shared by every page. It loads its own data, so it takes no props.
+import Icon from './Icon.astro';
+import ThemeToggle from './ThemeToggle.astro';
+import { site } from '../data/site';
+import { getPosts, getProjects } from '../lib/content';
+import type { IconName } from '../lib/icons';
+
+// Frontmatter runs at build time, and top-level `await` is allowed here.
+const projects = await getProjects();
+const latestPost = (await getPosts())[0]; // undefined when there are no posts
+
+// "NEW" badge on the latest post if it was published in the last 30 days (at build time).
+const isNew = latestPost
+  ? Date.now() - latestPost.data.date.valueOf() < 30 * 24 * 60 * 60 * 1000
+  : false;
+
+// Astro.url.pathname is the current page's path, e.g. "/projects/bookease/".
+// Drop the trailing slash so "/writing/" and "/writing" compare equal.
+const current = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isActive = (href: string) => current === href;
+
+interface NavItem {
+  label: string;
+  href: string;
+  icon: IconName;
+  badge?: string;
+  external?: boolean;
+}
+
+const groups: { label: string; items: NavItem[] }[] = [
+  {
+    label: 'Overview',
+    items: [
+      { label: 'Introduction', href: '/', icon: 'home' },
+      { label: 'Contact', href: '/#contact', icon: 'mail' }, // a #hash is never in pathname
+    ],
+  },
+  {
+    label: 'Projects',
+    items: projects.map((p) => ({ label: p.data.title, href: `/projects/${p.id}`, icon: p.data.icon })),
+  },
+  {
+    label: 'Writing',
+    items: [
+      { label: 'All posts', href: '/writing', icon: 'list' },
+      ...(latestPost
+        ? [
+            {
+              label: latestPost.data.title,
+              href: `/writing/${latestPost.id}`,
+              icon: 'file-text' as const,
+              badge: isNew ? 'New' : undefined,
+            },
+          ]
+        : []),
+    ],
+  },
+  {
+    label: 'Links',
+    items: [
+      { label: 'GitHub', href: site.socials.github, icon: 'code', external: true },
+      { label: 'LinkedIn', href: site.socials.linkedin, icon: 'briefcase', external: true },
+      { label: 'Résumé', href: site.resume, icon: 'download', badge: 'PDF' },
+    ],
+  },
+];
+---
+
+<aside id="sidebar" class="sidebar">
+  <a class="brand" href="/">
+    <span class="avatar" aria-hidden="true">{site.initials}</span>
+    <span class="brand-text">
+      <span class="brand-name">{site.name}</span>
+      <span class="brand-title">{site.title}</span>
+    </span>
+  </a>
+
+  {
+    site.available && (
+      <p class="status">
+        <span class="dot" aria-hidden="true" />
+        {site.status}
+      </p>
+    )
+  }
+
+  <nav aria-label="Site">
+    {
+      groups.map((group) => (
+        <>
+          <span class="group-label">{group.label}</span>
+          {group.items.map((item) => (
+            <a
+              href={item.href}
+              class:list={['nav-link', { active: isActive(item.href) }]}
+              aria-current={isActive(item.href) ? 'page' : undefined}
+              data-nav={item.href}
+              rel={item.external ? 'noopener' : undefined}
+            >
+              <Icon name={item.icon} />
+              <span class="nav-text">{item.label}</span>
+              {item.badge && <span class="badge">{item.badge}</span>}
+              {item.external && <Icon name="external" size={14} class="ext" />}
+            </a>
+          ))}
+          {group.label === 'Projects' && (
+            <a
+              href="/projects"
+              class:list={['nav-link', 'nav-more', { active: isActive('/projects') }]}
+              aria-current={isActive('/projects') ? 'page' : undefined}
+            >
+              <Icon name="arrow-right" />
+              <span class="nav-text">All projects</span>
+            </a>
+          )}
+        </>
+      ))
+    }
+  </nav>
+
+  <div class="footer">
+    <ThemeToggle />
+  </div>
+</aside>
+
+<script>
+  // On the home page, "Introduction" and "Contact" are the same URL, so the build can't
+  // tell them apart. This switches the highlight to Contact once you scroll to the contact
+  // box or follow a link to it, and back to Introduction otherwise.
+  const intro = document.querySelector<HTMLAnchorElement>('[data-nav="/"]');
+  const contactLink = document.querySelector<HTMLAnchorElement>('[data-nav="/#contact"]');
+  const contactSection = document.getElementById('contact');
+
+  if (intro && contactLink && contactSection && intro.classList.contains('active')) {
+    const showContact = (on: boolean) => {
+      contactLink.classList.toggle('active', on);
+      intro.classList.toggle('active', !on);
+      if (on) contactLink.setAttribute('aria-current', 'location');
+      else contactLink.removeAttribute('aria-current');
+    };
+
+    const onContactLink = () => location.hash === '#contact';
+    contactLink.addEventListener('click', () => showContact(true));
+    window.addEventListener('hashchange', () => onContactLink() && showContact(true));
+
+    // Contact counts as "current" once at least half of the box is visible. On a tall screen
+    // it's visible right away, so the top of the page always counts as Introduction.
+    let visible = false;
+    new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.isIntersecting;
+        showContact(visible && (window.scrollY > 0 || onContactLink()));
+      },
+      { threshold: 0.5 },
+    ).observe(contactSection);
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (window.scrollY <= 0) showContact(false);
+        else if (visible) showContact(true);
+      },
+      { passive: true },
+    );
+  }
+</script>
+
+<style>
+  .sidebar {
+    /* Stays in view while the page scrolls (desktop only: on mobile
+       global.css turns it into a fixed panel). Scrolls itself if taller than the screen. */
+    position: sticky;
+    top: 0;
+    max-height: 100vh;
+    overflow-y: auto;
+    padding: 44px 16px 24px;
+    background: var(--sidebar);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    font-size: 14px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-left: 12px; /* lines up with the nav icons below */
+  }
+  .avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-lg);
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 15px;
+  }
+  .brand-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .brand-name {
+    font-weight: 700;
+    font-size: 15px;
+    line-height: 20px;
+  }
+  .brand-title {
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--muted);
+  }
+
+  .status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 12px;
+    padding: 8px 12px;
+    border-radius: var(--radius-md);
+    background: var(--ok-soft);
+    color: var(--ok);
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    flex: none;
+    border-radius: 50%;
+    background: var(--ok);
+  }
+
+  nav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .group-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 18px 12px 6px;
+  }
+  .group-label:first-child {
+    padding-top: 8px;
+  }
+
+  .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: var(--radius-md);
+    color: var(--text);
+  }
+  .nav-link:hover {
+    background: var(--surface);
+    color: var(--accent);
+  }
+  .nav-link.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .nav-text {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .nav-more {
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .badge {
+    padding: 2px 6px;
+    border-radius: var(--radius-sm);
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .footer {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+  .ext {
+    opacity: 0.6;
+  }
+
+  /* In the mobile menu, links grow to the 44px touch target. */
+  @media (max-width: 859px) {
+    .sidebar {
+      padding-top: 24px;
+    }
+    .nav-link {
+      min-height: var(--touch);
+    }
+  }
+</style>

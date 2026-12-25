@@ -1,0 +1,86 @@
+---
+// Role / Timeline / Status / AI-assisted in a row, and the stack as tags, at the top of a project page.
+import Icon from './Icon.astro';
+import type { IconName } from '../lib/icons';
+
+interface Props {
+  role: string;
+  timeline: string;
+  stack: string[];
+  status?: string; // e.g. "In production"
+  aiAssisted?: string; // e.g. "With Claude"
+}
+
+const { role, timeline, stack, status, aiAssisted } = Astro.props;
+
+const facts: { label: string; icon: IconName; value: string }[] = [
+  { label: 'Role', icon: 'user', value: role },
+  { label: 'Timeline', icon: 'calendar', value: timeline },
+  ...(status ? [{ label: 'Status', icon: 'clock' as const, value: status }] : []),
+  ...(aiAssisted ? [{ label: 'AI-assisted', icon: 'sparkle' as const, value: aiAssisted }] : []),
+];
+---
+
+<dl class="card facts" style={`--columns: ${facts.length}`}>
+  {
+    facts.map((fact) => (
+      <div>
+        <dt>
+          <Icon name={fact.icon} size={14} />
+          {fact.label}
+        </dt>
+        <dd>{fact.value}</dd>
+      </div>
+    ))
+  }
+  <div class="stack">
+    <dt><Icon name="layers" size={14} />Stack</dt>
+    <dd class="chips">{stack.map((item) => <span class="chip">{item}</span>)}</dd>
+  </div>
+</dl>
+
+<style>
+  .facts {
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr)); /* phones: two by two */
+  }
+  @container content (min-width: 600px) {
+    .facts {
+      grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+    }
+  }
+  .facts > div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 14px 20px;
+  }
+  .facts > .stack {
+    grid-column: 1 / -1;
+    gap: 8px;
+    padding-bottom: 16px;
+    border-top: 1px solid var(--border);
+  }
+  dt {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  dd {
+    margin: 0;
+    font-size: 16px;
+    line-height: 24px;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+</style>

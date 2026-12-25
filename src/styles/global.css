@@ -1,0 +1,485 @@
+/* Site-wide base styles. Component-specific styles live inside each
+   .astro component's <style> block (Astro scopes those automatically). */
+
+@import './tokens.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  /* File icon used as a CSS mask in code block headers. */
+  --icon-file: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z'/%3E%3Cpath d='M14 3v5h5'/%3E%3C/svg%3E");
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--text);
+  text-decoration: none;
+}
+a:hover {
+  color: var(--accent);
+}
+
+/* One visible focus style for every interactive element. */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  color: var(--text);
+}
+h1 {
+  font-size: 32px;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+h2 {
+  font-size: 20px;
+  line-height: 1.4;
+  font-weight: 600;
+}
+p {
+  margin: 0;
+}
+
+code,
+pre,
+kbd {
+  font-family: var(--font-mono);
+}
+
+/* ---- Page shell: sidebar + main column ---- */
+
+.shell {
+  display: grid;
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.main {
+  min-width: 0;
+  padding: 44px 48px 72px; /* 44px = the sidebar's top padding, so both start level */
+}
+
+/* Inner column that pages fill, centered in the space next to the sidebar
+   (like GitHub Docs). Gap between sections is set per page. */
+.content {
+  max-width: var(--content-width);
+  margin-inline: auto;
+  container: content / inline-size; /* lets pages react to this column's width (@container) */
+  display: flex;
+  flex-direction: column;
+  gap: var(--section-gap);
+}
+
+/* Mobile (< 860px): one column. The sidebar (id="sidebar") is hidden
+   and opens as a panel under the top bar when MobileNav sets data-open. */
+@media (max-width: 859px) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr; /* top bar, then the page right under it */
+  }
+  .main {
+    padding: 32px 20px 72px;
+  }
+  #sidebar {
+    display: none;
+  }
+  #sidebar[data-open] {
+    display: flex;
+    position: fixed;
+    inset: 60px 0 0 0; /* below the 60px top bar */
+    z-index: 30;
+    width: auto;
+    height: auto;
+    max-height: none;
+    overflow-y: auto;
+  }
+}
+
+/* ---- Small shared helpers ---- */
+
+/* Uppercase section label in the accent color ("INTRODUCTION"). */
+.eyebrow {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+/* Visible only to screen readers. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* "Skip to content" link: hidden until focused with the keyboard. */
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: -100px;
+  z-index: 100;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  background: var(--inverse-bg);
+  color: var(--inverse-fg);
+}
+.skip-link:focus {
+  top: 12px;
+  color: var(--inverse-fg);
+}
+
+/* ---- Code blocks (Shiki) ----
+   Shiki writes each token's color into --shiki-light / --shiki-dark
+   variables; here we pick the one that matches the site theme.
+   The .code-block frame and header come from the transformer in astro.config.mjs. */
+
+.code-block {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  background: var(--code-bg);
+}
+.code-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 4px 8px 4px 20px;
+  border-bottom: 1px solid var(--code-border);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--code-muted);
+}
+.code-icon {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  background: currentColor;
+  -webkit-mask: var(--icon-file) center / contain no-repeat;
+  mask: var(--icon-file) center / contain no-repeat;
+}
+.code-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.code-copy {
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--code-border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--code-muted);
+  font: inherit;
+  cursor: pointer;
+}
+.code-copy:hover {
+  color: var(--code-fg);
+  border-color: var(--code-muted);
+}
+.code-copy[hidden] {
+  display: none;
+}
+
+pre.astro-code {
+  margin: 0;
+  padding: 18px 20px;
+  background: var(--code-bg) !important;
+  color: var(--code-fg);
+  font-size: 13px;
+  line-height: 1.7;
+  overflow-x: auto;
+}
+pre.astro-code span {
+  color: var(--shiki-light);
+}
+[data-theme='dark'] pre.astro-code span {
+  color: var(--shiki-dark);
+}
+
+/* ---- Shared building blocks ---- */
+
+/* Rounded square holding an icon, in the soft accent color. */
+.icon-tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-lg);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.icon-tile--sm {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-md);
+}
+.icon-tile--ok {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+/* Section heading: <h2 class="section-title"><span class="icon-tile icon-tile--sm">…</span>Projects</h2> */
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* White box with a border. Everything inside starts 20px from its edge. */
+.card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+}
+
+/* Badge + path in mono: GET /projects/bookease */
+.route {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+/* Title on the left, period in mono on the right (Experience and Education).
+   When they don't fit on one line, the period goes under the title. */
+.entry-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 16px;
+}
+.entry-title {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 24px;
+}
+.entry-period {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 24px;
+  color: var(--muted);
+}
+.entry-text {
+  max-width: 720px;
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--text-2);
+  text-wrap: pretty;
+}
+
+/* "View all →" style link next to a section title. */
+.more-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--touch);
+  font-size: 14px;
+  color: var(--accent);
+}
+.more-link .icon {
+  transition: transform 0.15s;
+}
+.more-link:hover .icon {
+  transform: translateX(3px);
+}
+
+/* Buttons and button-like links. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--touch);
+  padding: 0 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.btn--primary {
+  border-color: var(--inverse-bg);
+  background: var(--inverse-bg);
+  color: var(--inverse-fg);
+}
+.btn--primary:hover {
+  border-color: var(--inverse-bg);
+  color: var(--inverse-fg);
+  opacity: 0.88;
+}
+.btn--sm {
+  min-height: 40px;
+  padding: 0 14px;
+  font-size: 14px;
+}
+
+/* Small mono tag, e.g. a stack item. */
+.chip {
+  display: inline-block;
+  padding: 3px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--text-2);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+/* Card holding <PostRow /> items, with lines between them. */
+.post-list {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  overflow: hidden;
+}
+/* A line above every visible row except the first (rows hidden by a filter are skipped). */
+.post-list > :not([hidden]) ~ :not([hidden]) {
+  border-top: 1px solid var(--border);
+}
+.post-list > [hidden] {
+  display: none;
+}
+
+/* Breadcrumb trail with chevrons. */
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.crumbs a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+}
+.crumbs a:hover {
+  color: var(--accent);
+}
+.crumbs [aria-current] {
+  color: var(--text);
+}
+
+/* Previous / next cards at the end of a page. */
+.pager {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+}
+.pager a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  color: var(--text);
+}
+.pager a:hover {
+  border-color: var(--accent);
+}
+.pager a > .icon {
+  color: var(--muted);
+}
+.pager .pager-next {
+  justify-content: flex-end;
+  text-align: right;
+  grid-column: -2;
+}
+.pager-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.pager-label {
+  font-size: 12px;
+  color: var(--muted);
+}
+.pager-title {
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+}
+
+/* Inline `code` inside text. */
+:not(pre) > code {
+  font-size: 0.9em;
+  padding: 0.1em 0.35em;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+/* Smooth jumps to #anchors (table of contents), unless reduced motion is on. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+/* Leave room above a heading jumped to on mobile (sticky top bar). */
+:target {
+  scroll-margin-top: 80px;
+}

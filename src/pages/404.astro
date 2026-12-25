@@ -1,0 +1,95 @@
+---
+// src/pages/404.astro is built to /404.html, which static hosts
+// (Cloudflare Pages, Netlify, Vercel) serve for any unknown URL.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+
+// Curly braces in Astro markup start an expression, so literal JSON text
+// lives in a variable and is inserted with {body} (Astro escapes it safely).
+const body = `Content-Type: application/json
+
+{
+  "error": "not_found",
+  "message": "No page lives at this URL.",
+  "docs": "/"
+}`;
+---
+
+<BaseLayout title="404 Not Found" description="This page doesn't exist.">
+  <section class="error">
+    <div class="head">
+      <span class="icon-tile big-tile"><Icon name="alert" size={24} /></span>
+      <div class="head-text">
+        <span class="eyebrow">Error</span>
+        <h1><span class="code">404</span> Not Found</h1>
+      </div>
+    </div>
+    <p class="lead">There's no endpoint at this URL. It may have moved, or the link is wrong.</p>
+
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-icon" aria-hidden="true"></span>
+        <span class="code-title">response</span>
+      </div>
+      <pre class="response"><code><span class="status">HTTP/1.1 404 Not Found</span>
+{body}</code></pre>
+    </div>
+
+    <div class="actions">
+      <a class="btn btn--primary" href="/"><Icon name="home" />Back to the introduction</a>
+      <a class="btn" href="/projects"><Icon name="layers" />Browse projects</a>
+      <a class="btn" href="/writing"><Icon name="file-text" />Read the writing</a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .error {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+  }
+  .big-tile {
+    width: 48px;
+    height: 48px;
+    background: var(--post-bg);
+    color: var(--post-fg);
+  }
+  .head-text {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .code {
+    font-family: var(--font-mono);
+    color: var(--post-fg);
+  }
+  .lead {
+    font-size: 18px;
+    line-height: 28px;
+    color: var(--text-2);
+    text-wrap: pretty;
+  }
+  .response {
+    margin: 0;
+    padding: 18px 20px;
+    color: var(--code-fg);
+    font-size: 13px;
+    line-height: 1.7;
+    overflow-x: auto;
+  }
+  .status {
+    font-weight: 700;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+</style>

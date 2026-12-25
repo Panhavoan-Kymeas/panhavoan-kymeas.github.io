@@ -1,0 +1,63 @@
+---
+// /projects: every project as a card, in `order`.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { getProjects } from '../../lib/content';
+
+const projects = await getProjects();
+---
+
+<BaseLayout title="Projects" description="Case studies of systems I've designed and built.">
+  <div class="page">
+    <header class="intro">
+      <nav aria-label="Breadcrumb" class="crumbs">
+        <a href="/"><Icon name="home" size={14} />Home</a>
+        <Icon name="chevron-right" size={14} />
+        <span aria-current="page">Projects</span>
+      </nav>
+      <span class="eyebrow">Projects</span>
+      <h1>Endpoints I've shipped</h1>
+      <p class="lead">Case studies of systems I've designed and built: the problem, the trade-offs and the results.</p>
+    </header>
+
+    {
+      projects.length > 0 ? (
+        <div class="list">
+          {projects.map((project) => (
+            <ProjectCard project={project} heading="h2" />
+          ))}
+        </div>
+      ) : (
+        <p class="lead">No projects yet.</p>
+      )
+    }
+  </div>
+</BaseLayout>
+
+<style>
+  .page {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+  .intro {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .crumbs {
+    margin-bottom: 8px;
+  }
+  .lead {
+    font-size: 18px;
+    line-height: 28px;
+    color: var(--text-2);
+    text-wrap: pretty;
+  }
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+</style>

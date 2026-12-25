@@ -1,0 +1,29 @@
+---
+// Badge + route in mono: GET /projects/order-api
+import MethodBadge from './MethodBadge.astro';
+
+interface Props {
+  method?: 'GET' | 'POST';
+  route: string;
+}
+
+const { method = 'GET', route } = Astro.props;
+---
+
+<div class="route">
+  <MethodBadge method={method} />
+  <span>{route}</span>
+</div>
+
+<style>
+  .route {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    font-family: var(--font-mono);
+    font-size: 15px;
+    color: var(--text);
+    overflow-wrap: anywhere;
+  }
+</style>

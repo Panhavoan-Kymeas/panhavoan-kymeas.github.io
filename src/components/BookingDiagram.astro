@@ -1,0 +1,196 @@
+---
+// BookEase: two customers ask for the same slot, PostgreSQL saves one and refuses the other.
+// Drawn twice, as an SVG for wide columns and as stacked boxes for phones; CSS shows one.
+// Screen readers get the one-sentence label instead of every box and arrow.
+import Icon from './Icon.astro';
+---
+
+<figure class="diagram">
+  <div
+    class="card"
+    role="img"
+    aria-label="Customer A and Customer B both ask PostgreSQL to book 10:00. It saves the first booking while the second one waits. Customer A gets 201 Booked, Customer B gets 409 Slot taken."
+  >
+    <svg class="wide" viewBox="0 0 690 308">
+      <defs>
+        {/* One arrowhead per color: context-stroke isn't supported everywhere yet. */}
+        {
+          ['ask', 'ok', 'refused'].map((kind) => (
+            <marker id={`head-${kind}`} class={`head ${kind}`} orient="auto" markerWidth="5" markerHeight="5" refX="4" refY="2">
+              <path d="M0 0 4 2 0 4z" />
+            </marker>
+          ))
+        }
+      </defs>
+      <path class="lifeline" d="M100 64V200M345 64V284M590 64V244"></path>
+      <path class="arrow ask" d="M100 112H343" marker-end="url(#head-ask)"></path>
+      <path class="arrow ask" d="M590 112H347" marker-end="url(#head-ask)"></path>
+      <path class="arrow ok" d="M345 222H182" marker-end="url(#head-ok)"></path>
+      <path class="arrow refused" d="M345 266H508" marker-end="url(#head-refused)"></path>
+      <text class="label" x="222" y="97">book 10:00</text>
+      <text class="label" x="468" y="97">book 10:00</text>
+
+      <rect class="node" x="20" y="20" width="160" height="44" rx="10"></rect>
+      <text class="strong" x="100" y="47">Customer A</text>
+      <rect class="node db" x="265" y="20" width="160" height="44" rx="10"></rect>
+      <text class="strong db" x="345" y="47">PostgreSQL</text>
+      <rect class="node" x="510" y="20" width="160" height="44" rx="10"></rect>
+      <text class="strong" x="590" y="47">Customer B</text>
+
+      <rect class="node" x="245" y="134" width="200" height="58" rx="10"></rect>
+      <text class="strong" x="345" y="158">Saves the first booking</text>
+      <text x="345" y="179">The second one waits</text>
+
+      <rect class="node ok" x="20" y="200" width="160" height="44" rx="10"></rect>
+      <text class="strong ok" x="100" y="227">201 Booked</text>
+      <rect class="node refused" x="510" y="244" width="160" height="44" rx="10"></rect>
+      <text class="strong refused" x="590" y="271">409 Slot taken</text>
+    </svg>
+
+    <div class="stacked">
+      <div class="box"><Icon name="user" size={18} /><b>Customer A</b>books 10:00</div>
+      <div class="box"><Icon name="user" size={18} /><b>Customer B</b>books 10:00</div>
+      <Icon name="arrow-down" size={18} class="down" />
+      <Icon name="arrow-down" size={18} class="down" />
+      <div class="box db"><Icon name="database" size={18} /><b>PostgreSQL</b>Saves the first booking, the second one waits</div>
+      <Icon name="arrow-down" size={18} class="down" />
+      <Icon name="arrow-down" size={18} class="down" />
+      <div class="box ok"><Icon name="check" size={18} /><b>201 Booked</b></div>
+      <div class="box refused"><Icon name="close" size={18} /><b>409 Slot taken</b></div>
+    </div>
+  </div>
+  <figcaption>Both requests arrive together. The database saves one and refuses the other.</figcaption>
+</figure>
+
+<style>
+  .diagram {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  figcaption {
+    font-size: 14px;
+    line-height: 22px;
+    color: var(--muted);
+  }
+
+  /* ---- Wide ---- */
+  .wide {
+    display: none;
+    width: 100%;
+    height: auto;
+  }
+  text {
+    fill: var(--text);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    text-anchor: middle;
+  }
+  .strong {
+    font-weight: 600;
+  }
+  .label {
+    fill: var(--muted);
+    font-family: var(--font-mono);
+  }
+  .node {
+    fill: var(--surface);
+    stroke: var(--border-strong);
+  }
+  .node.db {
+    fill: var(--accent-soft);
+    stroke: var(--accent);
+  }
+  .node.ok {
+    fill: var(--ok-soft);
+    stroke: var(--ok);
+  }
+  .node.refused {
+    fill: var(--post-bg);
+    stroke: var(--post-fg);
+  }
+  text.db {
+    fill: var(--accent);
+  }
+  text.ok,
+  .head.ok {
+    fill: var(--ok);
+  }
+  text.refused,
+  .head.refused {
+    fill: var(--post-fg);
+  }
+  .head.ask {
+    fill: var(--accent);
+  }
+  .lifeline {
+    fill: none;
+    stroke: var(--border-strong);
+    stroke-width: 2;
+    stroke-dasharray: 5 5;
+  }
+  .arrow {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2;
+  }
+  .arrow.ok {
+    stroke: var(--ok);
+  }
+  .arrow.refused {
+    stroke: var(--post-fg);
+  }
+
+  /* ---- Phones ---- */
+  .stacked {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 12px;
+    padding: 16px;
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 10px 8px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    text-align: center;
+  }
+  .box b {
+    font-weight: 600;
+  }
+  .box.db {
+    grid-column: 1 / -1;
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .box.ok {
+    border-color: var(--ok);
+    background: var(--ok-soft);
+    color: var(--ok);
+  }
+  .box.refused {
+    border-color: var(--post-fg);
+    background: var(--post-bg);
+    color: var(--post-fg);
+  }
+  .down {
+    justify-self: center;
+    color: var(--muted);
+  }
+
+  @container content (min-width: 600px) {
+    .wide {
+      display: block;
+    }
+    .stacked {
+      display: none;
+    }
+  }
+</style>

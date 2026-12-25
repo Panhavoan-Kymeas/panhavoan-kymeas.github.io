@@ -1,0 +1,77 @@
+---
+title: "BookEase"
+summary: "A booking platform for businesses like salons and clinics. Customers pick a free slot, and the database makes sure nobody else can take it."
+order: 2
+featured: true
+icon: "calendar"
+status: "Runs locally"
+aiAssisted: "With Claude"
+role: "Personal project"
+timeline: "Nov – Dec 2026"
+stack: ["FastAPI", "PostgreSQL", "Redis", "Celery", "React"]
+links:
+  source: ""
+  demo: ""
+  docs: ""
+architecture: ["react app", "fastapi", "postgres", "celery worker"]
+highlight: 2
+caption: "A booking and its confirmation email are saved in one transaction. A worker sends the email afterwards."
+example:
+  label: "Two people, one 10:00 slot"
+  rows:
+    - { name: "Customer A", result: "201 Booked", ok: true }
+    - { name: "Customer B", result: "409 Slot taken", ok: false }
+screenshots: []
+metrics:
+  - { label: "Availability query", value: "0.4 ms", change: "from 11.5 ms", direction: "down" }
+  - { label: "Test appointments", value: "584k" }
+---
+
+import BookingDiagram from '../../components/BookingDiagram.astro';
+
+## The problem
+
+Two customers open the same page, see the same free slot and press "Book" at the same moment. If the app checks that the slot is free and then saves the booking, both checks can pass before either booking is saved, and the business ends up with two people in one chair.
+
+Time adds its own trouble. A business that opens at 9:00 means 9:00 on its own clock, including on the days when daylight saving time shifts that clock.
+
+## My approach
+
+### Let the database refuse double bookings
+
+The rule lives in PostgreSQL as an exclusion constraint: one employee can't have two active appointments whose times overlap.
+
+<BookingDiagram />
+
+```sql title="docs/DATABASE.md"
+ALTER TABLE appointments ADD CONSTRAINT appointments_no_overlap
+  EXCLUDE USING gist (
+    employee_id WITH =,
+    tstzrange(start_at, blocked_until, '[)') WITH &&
+  )
+  WHERE (status IN ('PENDING', 'CONFIRMED'));
+```
+
+When two bookings collide, the second waits for the first to finish and is then rejected, and the customer is told the slot is gone. `blocked_until` includes any cleanup time after the service. Cancelled appointments don't count, so their slots open up again.
+
+Locking the employee's row for every booking would also work, but every piece of code that writes appointments would have to remember to do it. A constraint covers all of them.
+
+### Keep schedules in the business's local time
+
+Working hours and breaks are stored as local times and converted to UTC separately for each date, so a 9:00 opening stays at 9:00 all year. Start times that don't exist, such as those in the hour skipped in spring, are never offered. Customers see times in the business's timezone.
+
+### Make retries safe
+
+Each booking request carries an idempotency key, saved in the same transaction as the appointment. A double click or a network retry gets the original booking back instead of creating a second one.
+
+## Results
+
+Tests send simultaneous bookings for the same slot to a real PostgreSQL database, and exactly one succeeds.
+
+Checking query plans on generated data also turned up a slow availability query. It wasn't using the constraint's index for the time range, and rewriting it to match the index made it about 28 times faster.
+
+## What I'd change
+
+- **Production setup:** the Docker images are for development only, so it isn't ready to deploy.
+- **Browser tests:** the backend and the trickier frontend logic are tested, but no automated test clicks through a whole booking.
+- **Two open tabs:** if two tabs refresh a login at the same moment, the user can be logged out. A short grace period for the old token would fix it.

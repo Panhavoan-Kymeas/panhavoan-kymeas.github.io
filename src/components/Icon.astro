@@ -1,0 +1,42 @@
+---
+// One icon from src/lib/icons.ts. It takes the text color (currentColor),
+// so color it from the parent: <span class="tile"><Icon name="server" /></span>.
+// Decorative by default (aria-hidden). Pass `label` when the icon alone carries meaning.
+import { icons, type IconName } from '../lib/icons';
+
+interface Props {
+  name: IconName;
+  size?: number;
+  strokeWidth?: number;
+  label?: string;
+  class?: string;
+}
+
+// `class` is a reserved word in JS, so rename it while destructuring. `...rest` carries
+// Astro's scoping attribute, so a parent's scoped styles can target this icon.
+const { name, size = 16, strokeWidth = 2, label, class: className, ...rest } = Astro.props;
+---
+
+<svg
+  class:list={['icon', className]}
+  width={size}
+  height={size}
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width={strokeWidth}
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden={label ? undefined : 'true'}
+  role={label ? 'img' : undefined}
+  aria-label={label}
+  focusable="false"
+  {...rest}
+  set:html={icons[name]}
+/>
+
+<style>
+  .icon {
+    flex: none;
+  }
+</style>

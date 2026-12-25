@@ -1,0 +1,22 @@
+---
+// Put <ThemeInit /> as the FIRST thing inside <head> in BaseLayout.
+// It sets <html data-theme="..."> before the page paints, so there is
+// no flash of the wrong theme.
+//
+// is:inline tells Astro to leave this script exactly where it is, unbundled.
+// Normal <script> tags are bundled and deferred, which would run too late here.
+// (Comments go up here: an HTML comment below would be copied into every page.)
+---
+
+<script is:inline>
+  (function () {
+    var theme;
+    try {
+      theme = localStorage.getItem('theme');
+    } catch (e) {}
+    if (theme !== 'light' && theme !== 'dark') {
+      theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    document.documentElement.dataset.theme = theme;
+  })();
+</script>

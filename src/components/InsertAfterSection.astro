@@ -1,0 +1,32 @@
+---
+// Puts extra content at the end of one section of rendered Markdown, at build time.
+//
+//   <InsertAfterSection heading="results">
+//     <Content />                                   ← the Markdown body
+//     <Fragment slot="insert"><Metrics … /></Fragment>  ← goes at the end of "## Results"
+//   </InsertAfterSection>
+//
+// `heading` is the id Astro gives the heading ("## Results" → "results").
+// If that heading isn't in the body, the extra content goes at the end.
+interface Props {
+  heading: string;
+}
+
+const { heading } = Astro.props;
+
+// Astro.slots.render() turns a slot into an HTML string we can work with.
+const body = await Astro.slots.render('default');
+const insert = Astro.slots.has('insert') ? await Astro.slots.render('insert') : '';
+
+let html = body + insert;
+const start = body.indexOf(`id="${heading}"`);
+if (start !== -1) {
+  // The section ends where the next <h2 starts (or at the end of the body).
+  const next = body.indexOf('<h2', start);
+  const cut = next === -1 ? body.length : next;
+  html = body.slice(0, cut) + insert + body.slice(cut);
+}
+// set:html (below) outputs a string as HTML without escaping it.
+---
+
+<Fragment set:html={html} />

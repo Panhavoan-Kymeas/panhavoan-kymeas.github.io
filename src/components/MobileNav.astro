@@ -1,0 +1,127 @@
+---
+// Top bar with a "Menu" button, shown only below 860px.
+// It opens and closes the element with id="sidebar" (your Sidebar.astro
+// must put id="sidebar" on its <aside>). Place <MobileNav /> in BaseLayout,
+// inside .shell, before the sidebar.
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+---
+
+<header class="mobile-bar">
+  <a href="/" class="mobile-name">
+    <span class="avatar" aria-hidden="true">{site.initials}</span>
+    {site.name}
+  </a>
+  <button type="button" class="menu-btn" data-menu-button aria-expanded="false" aria-controls="sidebar">
+    <span class="when-closed"><Icon name="menu" /></span>
+    <span class="when-open"><Icon name="close" /></span>
+    Menu
+  </button>
+</header>
+
+<style>
+  .mobile-bar {
+    display: none;
+  }
+  @media (max-width: 859px) {
+    .mobile-bar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      height: 60px;
+      padding: 0 12px 0 20px;
+      background: var(--sidebar);
+      border-bottom: 1px solid var(--border);
+    }
+  }
+  .mobile-name {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 16px;
+    line-height: 20px;
+  }
+  /* Smallest phones: keep the name on one line next to the Menu button. */
+  @media (max-width: 359px) {
+    .mobile-name {
+      font-size: 14px;
+    }
+  }
+  .avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-md);
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+  .menu-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: var(--touch);
+    padding: 0 14px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .when-closed,
+  .when-open {
+    display: inline-flex;
+  }
+  .when-open,
+  .menu-btn[aria-expanded='true'] .when-closed {
+    display: none;
+  }
+  .menu-btn[aria-expanded='true'] .when-open {
+    display: inline-flex;
+  }
+</style>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>('[data-menu-button]');
+  const panel = document.getElementById('sidebar');
+
+  if (button && panel) {
+    const setOpen = (open: boolean) => {
+      button.setAttribute('aria-expanded', String(open));
+      panel.toggleAttribute('data-open', open); // global.css shows the panel when set
+    };
+
+    button.addEventListener('click', () => {
+      setOpen(button.getAttribute('aria-expanded') !== 'true');
+    });
+
+    // Close when a link inside the panel is clicked.
+    panel.addEventListener('click', (event) => {
+      if ((event.target as Element).closest('a')) setOpen(false);
+    });
+
+    // Close on Escape and give focus back to the button.
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && button.getAttribute('aria-expanded') === 'true') {
+        setOpen(false);
+        button.focus();
+      }
+    });
+
+    // If the window grows past the breakpoint, reset the panel.
+    window.matchMedia('(min-width: 860px)').addEventListener('change', (e) => {
+      if (e.matches) setOpen(false);
+    });
+  }
+</script>

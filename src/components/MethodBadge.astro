@@ -1,0 +1,40 @@
+---
+// Small mono pill: <MethodBadge method="GET" /> or <MethodBadge method="POST" size="sm" />.
+// The `Props` interface is how an Astro component declares its props;
+// TypeScript then checks every place you use it.
+interface Props {
+  method: 'GET' | 'POST';
+  size?: 'sm' | 'md';
+}
+
+const { method, size = 'md' } = Astro.props;
+// class:list (below) is Astro's helper for building a class attribute from a list.
+---
+
+<span class:list={['badge', method.toLowerCase(), size]}>{method}</span>
+
+<style>
+  .badge {
+    display: inline-block;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+    font-weight: 700;
+    line-height: 1.4;
+  }
+  .md {
+    padding: 4px 10px;
+    font-size: 13px;
+  }
+  .sm {
+    padding: 3px 8px;
+    font-size: 11px;
+  }
+  .get {
+    background: var(--get-bg);
+    color: var(--get-fg);
+  }
+  .post {
+    background: var(--post-bg);
+    color: var(--post-fg);
+  }
+</style>

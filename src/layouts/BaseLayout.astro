@@ -1,0 +1,61 @@
+---
+// Fonts are self-hosted with Fontsource: importing the CSS bundles the font files.
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/500.css';
+import '@fontsource/inter/600.css';
+import '@fontsource/inter/700.css';
+import '@fontsource/jetbrains-mono/400.css';
+import '@fontsource/jetbrains-mono/500.css';
+import '@fontsource/jetbrains-mono/700.css';
+import '../styles/global.css';
+
+import ThemeInit from '../components/ThemeInit.astro';
+import MobileNav from '../components/MobileNav.astro';
+import Sidebar from '../components/Sidebar.astro';
+import CopyButtons from '../components/CopyButtons.astro';
+import { site } from '../data/site';
+
+interface Props {
+  title?: string; // page title; the site name is added after it
+  description?: string; // falls back to site.description
+  ogType?: 'website' | 'article'; // "article" on blog posts
+}
+
+const { title, description, ogType = 'website' } = Astro.props;
+
+// Shared page frame: <head> tags, sidebar, and the page content via <slot />.
+const fullTitle = title ? `${title} — ${site.name}` : site.name;
+const metaDescription = description ?? site.description;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+---
+
+<html lang="en">
+  <head>
+    <ThemeInit />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={metaDescription} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={metaDescription} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:type" content={ogType} />
+    <meta name="twitter:card" content="summary" />
+    <link rel="alternate" type="application/rss+xml" title={`${site.name} — Writing`} href="/rss.xml" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div class="shell">
+      <MobileNav />
+      <Sidebar />
+      <main id="main" class="main">
+        <div class="content">
+          <slot />
+        </div>
+      </main>
+    </div>
+    <CopyButtons />
+  </body>
+</html>

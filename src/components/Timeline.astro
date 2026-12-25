@@ -1,0 +1,104 @@
+---
+// Jobs, newest first. Jobs in a row at the same company are shown under one name
+// and joined by a line; the current one has a green dot (home page).
+import type { Experience } from '../data/site';
+import { formatPeriod, isCurrent, joinPeriods } from '../lib/period';
+
+interface Props {
+  jobs: Experience[];
+}
+
+const companies: { company: string; roles: Experience[] }[] = [];
+for (const job of Astro.props.jobs) {
+  const last = companies.at(-1);
+  if (last?.company === job.company) last.roles.push(job);
+  else companies.push({ company: job.company, roles: [job] });
+}
+---
+
+{
+  companies.map(({ company, roles }) => (
+    <div class="company">
+      <div class="entry-head company-head">
+        <h3>{company}</h3>
+        {roles.length > 1 && (
+          <span class="entry-period">{joinPeriods(roles[roles.length - 1].period, roles[0].period)}</span>
+        )}
+      </div>
+      <ol>
+        {roles.map(({ role, period, result }) => (
+          <li class:list={{ current: isCurrent(period) }}>
+            <div class="role">
+              <div class="entry-head">
+                <strong class="entry-title">{role}</strong>
+                <span class="entry-period">{formatPeriod(period)}</span>
+              </div>
+              <p class="entry-text">{result}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  ))
+}
+
+<style>
+  .company + .company {
+    margin-top: 28px;
+  }
+  .company-head {
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  h3 {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 24px;
+  }
+  ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    position: relative;
+    padding-left: 26px; /* room for the line and dots */
+  }
+  .role {
+    padding: 16px 0;
+  }
+  li + li .role {
+    border-top: 1px solid var(--border); /* starts at the text, so the timeline isn't crossed */
+  }
+  li:last-child .role {
+    padding-bottom: 0;
+  }
+  /* The line runs from each dot to the next one, so the last job has none. */
+  li:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: 5px;
+    top: 34px;
+    bottom: -23px;
+    width: 2px;
+    background: var(--border-strong);
+  }
+  li::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 22px; /* centered on the title's first line */
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--muted);
+    border-radius: 50%;
+    background: var(--bg);
+  }
+  li + li::after {
+    top: 23px; /* + the 1px separator */
+  }
+  li.current::after {
+    border-color: var(--ok);
+    background: var(--ok);
+  }
+</style>

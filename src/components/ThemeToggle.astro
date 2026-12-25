@@ -1,0 +1,79 @@
+---
+// The light/dark toggle button. Place it at the bottom of the sidebar.
+// Which icon and label show is decided by CSS from <html data-theme>,
+// so the button is right from the first paint, before any JS runs.
+//
+// No aria-pressed: the visible label names the action ("Light mode" while dark),
+// so the script gives the button a matching aria-label instead.
+import Icon from './Icon.astro';
+---
+
+<button type="button" class="theme-toggle" data-theme-toggle>
+  <span class="when-light"><Icon name="moon" /> Dark mode</span>
+  <span class="when-dark"><Icon name="sun" /> Light mode</span>
+</button>
+
+<style>
+  /* Styles in a component's <style> are scoped: they only affect this component. */
+  .theme-toggle {
+    display: flex;
+    align-items: center;
+    margin-top: 10px;
+    min-height: var(--touch);
+    padding: 0 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .theme-toggle:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  span {
+    align-items: center;
+    gap: 10px;
+  }
+  /* :global() reaches outside this component, to the <html> attribute. */
+  .when-light {
+    display: flex;
+  }
+  .when-dark {
+    display: none;
+  }
+  :global([data-theme='dark']) .when-light {
+    display: none;
+  }
+  :global([data-theme='dark']) .when-dark {
+    display: flex;
+  }
+</style>
+
+<script>
+  // A plain <script> in an Astro component is bundled and runs once in the
+  // browser after the page loads. No framework involved.
+  const root = document.documentElement;
+
+  function sync() {
+    const dark = root.dataset.theme === 'dark';
+    document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+      btn.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+    });
+  }
+
+  document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      root.dataset.theme = next;
+      try {
+        localStorage.setItem('theme', next); // remember the choice
+      } catch {}
+      sync();
+    });
+  });
+
+  sync();
+</script>

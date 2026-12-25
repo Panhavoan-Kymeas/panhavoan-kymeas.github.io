@@ -1,0 +1,52 @@
+---
+// Note box with an icon. In .astro or .mdx files:
+//   <Callout>Text</Callout>
+//   <Callout label="Warning" icon="alert">Text</Callout>
+// Whatever you put between the tags goes where <slot /> is.
+import Icon from './Icon.astro';
+import type { IconName } from '../lib/icons';
+
+interface Props {
+  label?: string;
+  icon?: IconName;
+}
+
+const { label = 'Note', icon = 'info' } = Astro.props;
+---
+
+<div class="callout">
+  <Icon name={icon} size={16} class="callout-icon" />
+  <div class="callout-body">
+    {label && <strong>{label}:</strong>} <slot />
+  </div>
+</div>
+
+<style>
+  .callout {
+    display: flex;
+    gap: 10px;
+    padding: 14px 20px;
+    border: 1px solid var(--note-border);
+    background: var(--note-bg);
+    border-radius: var(--radius-xl);
+    font-size: 14px;
+    line-height: 22px;
+    color: var(--note-fg);
+  }
+  .callout-icon {
+    margin-top: 3px;
+  }
+  .callout-body {
+    min-width: 0;
+  }
+  /* MDX may wrap the text in <p>; keep the first one on the label's line. */
+  .callout-body > :global(p) {
+    margin: 0;
+  }
+  .callout-body > :global(p:first-of-type) {
+    display: inline;
+  }
+  .callout-body > :global(p + p) {
+    margin-top: 8px;
+  }
+</style>

@@ -1,0 +1,429 @@
+---
+// [slug] in the file name makes this a dynamic route: one page per project.
+import { Image } from 'astro:assets';
+import { render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import MethodBadge from '../../components/MethodBadge.astro';
+import FactsStrip from '../../components/FactsStrip.astro';
+import ArchDiagram from '../../components/ArchDiagram.astro';
+import MetricCard from '../../components/MetricCard.astro';
+import InsertAfterSection from '../../components/InsertAfterSection.astro';
+import { getProjects } from '../../lib/content';
+import { iconUrl, type IconName } from '../../lib/icons';
+
+// A static site must know every URL at build time. getStaticPaths() lists them:
+// `params.slug` fills [slug] in the URL, and `props` is handed to the page below.
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  return projects.map((project, i) => ({
+    params: { slug: project.id },
+    props: { project, prev: projects[i - 1], next: projects[i + 1] },
+  }));
+}
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  prev?: CollectionEntry<'projects'>;
+  next?: CollectionEntry<'projects'>;
+}
+
+const { project, prev, next } = Astro.props;
+const {
+  title,
+  summary,
+  icon,
+  role,
+  timeline,
+  stack,
+  status,
+  aiAssisted,
+  links,
+  screenshots,
+  architecture,
+  highlight,
+  caption,
+  metrics,
+} = project.data;
+
+// render() turns the Markdown body into a <Content /> component, and lists its headings.
+const { Content, headings } = await render(project);
+
+// "On this page": every ## heading, plus Architecture, which goes right after "## The problem"
+// (or at the end of the body if there is no such section).
+const toc = headings.filter((h) => h.depth === 2).map(({ slug, text }) => ({ slug, text }));
+if (architecture.length > 0) {
+  const problem = toc.findIndex((h) => h.slug === 'the-problem');
+  toc.splice(problem === -1 ? toc.length : problem + 1, 0, { slug: 'architecture', text: 'Architecture' });
+}
+
+const linkButtons: { href: string; label: string; icon: IconName }[] = [
+  { href: links.source ?? '', label: 'Source code', icon: 'code' },
+  { href: links.demo ?? '', label: 'Live demo', icon: 'globe' },
+  { href: links.docs ?? '', label: 'API docs', icon: 'file-text' },
+].filter((l): l is { href: string; label: string; icon: IconName } => Boolean(l.href));
+
+// Icons for the Markdown section headings, matched by heading id in the CSS below.
+const headingIcons = [
+  `--icon-hash: ${iconUrl('hash')}`,
+  `--icon-problem: ${iconUrl('alert')}`,
+  `--icon-approach: ${iconUrl('wrench')}`,
+  `--icon-architecture: ${iconUrl('layers')}`,
+  `--icon-results: ${iconUrl('trending-up')}`,
+  `--icon-change: ${iconUrl('lightbulb')}`,
+].join('; ');
+---
+
+<BaseLayout title={title} description={summary}>
+  <div class="layout">
+    <article class="project">
+      <header class="head">
+        <div class="title-row">
+          <span class="route">
+            <span class="icon-tile"><Icon name={icon} size={18} /></span>
+            <MethodBadge method="GET" size="sm" />/projects/{project.id}
+          </span>
+          <h1>{title}</h1>
+        </div>
+        <p class="lead">{summary}</p>
+        {
+          linkButtons.length > 0 && (
+            <div class="links">
+              {linkButtons.map((l) => (
+                <a class="btn btn--sm" href={l.href} rel="noopener">
+                  <Icon name={l.icon} />
+                  {l.label}
+                </a>
+              ))}
+            </div>
+          )
+        }
+        <FactsStrip role={role} timeline={timeline} stack={stack} status={status} aiAssisted={aiAssisted} />
+        {
+          screenshots.length > 0 && (
+            <div class="shots">
+              {screenshots.map((shot) => (
+                <Image src={shot.src} alt={shot.alt} width={680} />
+              ))}
+            </div>
+          )
+        }
+      </header>
+
+      <div class="prose" style={headingIcons}>
+        <InsertAfterSection heading="the-problem">
+          <InsertAfterSection heading="results">
+            <Content />
+            {
+              metrics.length > 0 && (
+                <div class="metrics" slot="insert">
+                  {metrics.map((m) => (
+                    <MetricCard label={m.label} value={m.value} change={m.change} direction={m.direction} />
+                  ))}
+                </div>
+              )
+            }
+          </InsertAfterSection>
+          {
+            architecture.length > 0 && (
+              <Fragment slot="insert">
+                <h2 id="architecture">Architecture</h2>
+                <ArchDiagram nodes={architecture} highlight={highlight} />
+                {caption && <p class="caption">{caption}</p>}
+              </Fragment>
+            )
+          }
+        </InsertAfterSection>
+      </div>
+
+      <nav aria-label="More projects" class="pager">
+        {
+          prev ? (
+            <a href={`/projects/${prev.id}`}>
+              <Icon name="arrow-left" size={18} />
+              <span class="pager-text">
+                <span class="pager-label">Previous project</span>
+                <span class="pager-title">{prev.data.title}</span>
+              </span>
+            </a>
+          ) : (
+            <a href="/">
+              <Icon name="arrow-left" size={18} />
+              <span class="pager-text">
+                <span class="pager-label">Previous</span>
+                <span class="pager-title">Introduction</span>
+              </span>
+            </a>
+          )
+        }
+        {
+          next && (
+            <a href={`/projects/${next.id}`} class="pager-next">
+              <span class="pager-text">
+                <span class="pager-label">Next project</span>
+                <span class="pager-title">{next.data.title}</span>
+              </span>
+              <Icon name="arrow-right" size={18} />
+            </a>
+          )
+        }
+      </nav>
+    </article>
+
+    <aside class="side">
+      {
+        toc.length > 1 && (
+          <nav class="toc" aria-labelledby="toc-title">
+            <span class="side-label" id="toc-title">
+              On this page
+            </span>
+            {toc.map((h) => (
+              <a href={`#${h.slug}`} data-toc-link={h.slug}>
+                {h.text}
+              </a>
+            ))}
+          </nav>
+        )
+      }
+    </aside>
+  </div>
+</BaseLayout>
+
+<script>
+  // Highlight the "On this page" link of the section currently in view.
+  const links = document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]');
+  const sections = [...links]
+    .map((link) => document.getElementById(link.dataset.tocLink ?? ''))
+    .filter((el): el is HTMLElement => el !== null);
+
+  const setActive = (id: string) => {
+    links.forEach((link) => {
+      const on = link.dataset.tocLink === id;
+      link.classList.toggle('active', on);
+      if (on) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+  };
+
+  // The current section is the last one whose heading is above a trigger line near the top of
+  // the screen. The final sections can't scroll up that far, so over the last screenful the line
+  // slides down to the bottom: every section gets its turn, however short it is.
+  // A clicked link stays highlighted until you scroll yourself.
+  let clicked: string | undefined = sections.find((s) => `#${s.id}` === location.hash)?.id;
+  const update = () => {
+    const screen = window.innerHeight;
+    const left = document.documentElement.scrollHeight - screen - window.scrollY; // px still to scroll
+    const line = 120 + (screen - 120) * Math.max(0, 1 - left / screen);
+    const reached = sections.filter((s) => s.getBoundingClientRect().top <= line);
+    setActive(clicked ?? (reached.at(-1) ?? sections[0]).id);
+  };
+
+  if (sections.length > 0) {
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    links.forEach((link) =>
+      link.addEventListener('click', () => {
+        clicked = link.dataset.tocLink;
+        update();
+      }),
+    );
+    ['wheel', 'touchmove', 'keydown', 'pointerdown'].forEach((type) =>
+      window.addEventListener(type, () => (clicked = undefined), { passive: true }),
+    );
+  }
+</script>
+
+<style>
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 220px;
+    gap: 48px;
+    align-items: start;
+  }
+  /* Below 1280px there's no room for the side column: hide it. */
+  @media (max-width: 1279px) {
+    .layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .side {
+      display: none;
+    }
+  }
+
+  .project {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+  }
+
+  .head {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .title-row {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .route {
+    gap: 10px;
+    font-size: 14px;
+  }
+  .lead {
+    font-size: 18px;
+    line-height: 28px;
+    color: var(--text-2);
+    text-wrap: pretty;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .shots {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+    gap: 12px;
+  }
+  .shots img {
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+  }
+  .prose :global(p.caption) {
+    font-size: 14px;
+    line-height: 22px;
+    color: var(--muted);
+  }
+
+  /* ---- The Markdown body ----
+     Its HTML comes from <Content />, outside this component's scope,
+     so these selectors need :global(). */
+  .prose {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .prose :global(h2) {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 20px;
+    line-height: 28px;
+    margin-top: 24px; /* + the 16px gap = 40px between sections */
+  }
+  .prose :global(h2:first-child) {
+    margin-top: 0;
+  }
+  /* The icon tile: ::before is the rounded square, ::after the icon drawn with a mask
+     (so it takes the theme's accent color). Each heading id picks its icon. */
+  .prose :global(h2)::before {
+    content: '';
+    flex: none;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-md);
+    background: var(--accent-soft);
+  }
+  .prose :global(h2)::after {
+    content: '';
+    position: absolute;
+    left: 6.5px;
+    top: 50%;
+    width: 15px;
+    height: 15px;
+    transform: translateY(-50%);
+    background: var(--accent);
+    -webkit-mask: var(--heading-icon, var(--icon-hash)) center / contain no-repeat;
+    mask: var(--heading-icon, var(--icon-hash)) center / contain no-repeat;
+  }
+  .prose :global(h2#the-problem) {
+    --heading-icon: var(--icon-problem);
+  }
+  .prose :global(h2#architecture) {
+    --heading-icon: var(--icon-architecture);
+  }
+  .prose :global(h2#my-approach) {
+    --heading-icon: var(--icon-approach);
+  }
+  .prose :global(h2#results) {
+    --heading-icon: var(--icon-results);
+  }
+  .prose :global(h2#results)::before {
+    background: var(--ok-soft);
+  }
+  .prose :global(h2#results)::after {
+    background: var(--ok);
+  }
+  .prose :global(h2#what-id-change) {
+    --heading-icon: var(--icon-change);
+  }
+  .prose :global(h3) {
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 600;
+    margin-top: 8px;
+  }
+  .prose :global(p),
+  .prose :global(li) {
+    font-size: 16px;
+    line-height: 26px;
+    color: var(--text-2);
+    text-wrap: pretty;
+  }
+  .prose :global(ul),
+  .prose :global(ol) {
+    margin: 0;
+    padding-left: 22px;
+  }
+  .prose :global(p a),
+  .prose :global(li a) {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+  }
+
+  /* ---- Side column ---- */
+  .side {
+    position: sticky;
+    top: 44px;
+  }
+  .side-label {
+    padding: 9px 0 8px 14px; /* level with the route line, in line with the links */
+    line-height: 18px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .toc {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .toc a {
+    padding: 6px 12px;
+    border-left: 2px solid var(--border);
+    color: var(--text-2);
+    font-size: 14px;
+  }
+  .toc a:hover {
+    color: var(--accent);
+  }
+  .toc a.active {
+    border-left-color: var(--accent);
+    color: var(--accent);
+    font-weight: 500;
+  }
+</style>

@@ -1,0 +1,324 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import PostRow from '../components/PostRow.astro';
+import EducationList from '../components/EducationList.astro';
+import Timeline from '../components/Timeline.astro';
+import MethodBadge from '../components/MethodBadge.astro';
+import { site } from '../data/site';
+import { getPosts, getProjects } from '../lib/content';
+
+// Build-time data: up to 3 featured projects (already sorted by `order`) and the 2 newest posts.
+const projects = await getProjects();
+const featured = projects.filter((p) => p.data.featured).slice(0, 3);
+const latestPosts = (await getPosts()).slice(0, 2);
+
+// The "GET /me" panel: your details from src/data/site.ts, shown as a JSON response.
+const me: [key: string, value: string | string[]][] = [
+  ['role', site.title],
+  ['location', site.location],
+  ['timezone', site.timezone],
+  ['focus', site.focus.split(' · ')],
+  ['working_since', site.workingSince],
+  ...(featured[0] ? [['latest_project', `/projects/${featured[0].id}`] as [string, string]] : []),
+];
+---
+
+<BaseLayout>
+  <section class="intro" aria-labelledby="intro-title">
+    <div class="intro-text">
+      <h1 id="intro-title">{site.name}</h1>
+      <p class="lead">{site.intro}</p>
+      <div class="actions">
+        <a class="btn btn--primary" href="#contact"><Icon name="mail" />Email me</a>
+        <a class="btn" href={site.socials.github} rel="noopener"><Icon name="code" />GitHub</a>
+      </div>
+    </div>
+    <div class="code-block me">
+      {/* The panel is dark in both themes, so its text uses the dark theme's colors. */}
+      <div class="code-header me-header" data-theme="dark">
+        <MethodBadge method="GET" size="sm" />
+        <span class="me-route">/me</span>
+        <span class="me-status">200 OK</span>
+      </div>
+      <pre class="me-body" data-theme="dark"><code>{'{\n'}{me.map(([key, value], i) => (
+        <Fragment>{'  '}<span class="key">"{key}"</span>{': '}{Array.isArray(value)
+          ? <Fragment>[{value.map((v, n) => <Fragment>{n > 0 && ', '}<span class="string">"{v}"</span></Fragment>)}]</Fragment>
+          : <span class="string">"{value}"</span>}{i < me.length - 1 ? ',\n' : '\n'}</Fragment>
+      ))}{'}'}</code></pre>
+    </div>
+  </section>
+
+  {
+    featured.length > 0 && (
+      <section class="block" aria-labelledby="projects-heading">
+        <div class="section-head">
+          <h2 class="section-title" id="projects-heading">
+            <span class="icon-tile icon-tile--sm">
+              <Icon name="layers" size={15} />
+            </span>
+            Projects
+          </h2>
+          {projects.length > featured.length && (
+            <a class="more-link" href="/projects">
+              View all <Icon name="arrow-right" size={14} />
+            </a>
+          )}
+        </div>
+        {featured.map((project) => (
+          <ProjectCard project={project} />
+        ))}
+      </section>
+    )
+  }
+
+  {
+    latestPosts.length > 0 && (
+      <section class="block" aria-labelledby="writing-heading">
+        <div class="section-head">
+          <h2 class="section-title" id="writing-heading">
+            <span class="icon-tile icon-tile--sm">
+              <Icon name="file-text" size={15} />
+            </span>
+            Latest writing
+          </h2>
+          <a class="more-link" href="/writing">
+            All posts <Icon name="arrow-right" size={14} />
+          </a>
+        </div>
+        <div class="post-list">
+          {latestPosts.map((post) => (
+            <PostRow post={post} />
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  <section class="block" aria-labelledby="experience-heading">
+    <h2 class="section-title" id="experience-heading">
+      <span class="icon-tile icon-tile--sm"><Icon name="briefcase" size={15} /></span>
+      Experience
+    </h2>
+    <Timeline jobs={site.experience} />
+  </section>
+
+  {
+    site.education.length > 0 && (
+      <section class="block" aria-labelledby="education-heading">
+        <h2 class="section-title" id="education-heading">
+          <span class="icon-tile icon-tile--sm">
+            <Icon name="graduation" size={15} />
+          </span>
+          Education
+        </h2>
+        <EducationList entries={site.education} />
+      </section>
+    )
+  }
+
+  <section id="contact" class="card contact" aria-labelledby="contact-heading">
+    <div class="contact-text">
+      <span class="icon-tile"><Icon name="mail" size={18} /></span>
+      <div>
+        <div class="contact-title">
+          <h2 id="contact-heading">Let's talk</h2>
+          <span class="route"><MethodBadge method="POST" size="sm" />/contact</span>
+        </div>
+        <p>I reply within {site.replyTime}. {site.contactNote}</p>
+      </div>
+    </div>
+    <div class="email-box">
+      <Icon name="mail" class="email-icon" />
+      <a class="email" href={`mailto:${site.email}`}>{site.email}</a>
+      {/* Hidden until the copy script runs (CopyButtons.astro). */}
+      <button type="button" class="copy-btn" data-copy={site.email} hidden>
+        <Icon name="copy" size={14} class="when-idle" />
+        <Icon name="check" size={14} strokeWidth={2.5} class="when-copied" />
+        <span data-copy-label aria-live="polite">Copy</span>
+      </button>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  /* ---- Intro: text on the left, the GET /me panel on the right ---- */
+  .intro {
+    display: grid;
+    gap: 28px 40px;
+  }
+  @container content (min-width: 820px) {
+    .intro {
+      grid-template-columns: minmax(0, 1fr) 420px;
+    }
+  }
+  .intro-text {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between; /* name level with the panel's top, buttons with its bottom */
+    gap: 16px;
+  }
+  h1 {
+    margin-top: -4px; /* the letters, not their line box, line up with the panel */
+    font-size: 40px;
+    line-height: 46px;
+  }
+  .lead {
+    font-size: 18px;
+    line-height: 28px;
+    color: var(--text-2);
+    text-wrap: pretty;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .me-header {
+    min-height: 45px;
+    padding-right: 20px;
+    color: var(--code-fg);
+  }
+  .me-status {
+    margin-left: auto;
+    color: var(--ok);
+  }
+  .me-body {
+    margin: 0;
+    padding: 14px 20px;
+    color: var(--code-fg);
+    font-size: 13px;
+    line-height: 21px;
+    white-space: pre-wrap;
+  }
+  .key {
+    color: var(--get-fg);
+  }
+  .string {
+    color: var(--post-fg);
+  }
+
+  /* ---- Sections ---- */
+  .block {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .section-head .more-link {
+    margin-block: -8px; /* keep the 44px touch target without pushing the list down */
+  }
+
+  /* ---- Contact box ---- */
+  .contact p {
+    max-width: 720px;
+    font-size: 14px;
+    line-height: 22px;
+    color: var(--text-2);
+    text-wrap: pretty;
+  }
+
+  .contact {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 40px;
+    padding: 20px;
+    scroll-margin-top: 24px;
+  }
+  .contact-text {
+    flex: 1 1 300px;
+    min-width: 0;
+    display: flex;
+    gap: 12px;
+  }
+  .contact-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+    min-height: 36px;
+  }
+  .contact h2 {
+    font-size: 18px;
+    line-height: 24px;
+  }
+  .email-box {
+    flex: 0 1 399px; /* same column as the code panel and the project example */
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 50px;
+    padding: 6px 6px 6px 14px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    background: var(--bg);
+  }
+  .email-icon {
+    color: var(--muted);
+  }
+  .email {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-family: var(--font-mono);
+    font-size: 14px;
+  }
+  .copy-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 7px;
+    background: var(--inverse-bg);
+    color: var(--inverse-fg);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .copy-btn[hidden] {
+    display: none;
+  }
+  .copy-btn .when-copied,
+  .copy-btn:global(.is-copied) .when-idle {
+    display: none;
+  }
+  .copy-btn:global(.is-copied) .when-copied {
+    display: inline;
+  }
+  /* Phones: the Copy button goes under the address, so the address isn't cut off. */
+  @container content (max-width: 480px) {
+    .email-box {
+      flex: 1 1 100%;
+      flex-wrap: wrap;
+      padding: 10px;
+    }
+    .email-icon {
+      display: none; /* the contact box already has one */
+    }
+    .email {
+      flex: 1 0 100%;
+      text-align: center;
+    }
+    .copy-btn {
+      flex: 1;
+      justify-content: center;
+      min-height: var(--touch);
+    }
+  }
+</style>

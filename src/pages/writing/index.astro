@@ -1,0 +1,114 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import PostRow from '../../components/PostRow.astro';
+import { getPosts } from '../../lib/content';
+
+const posts = await getPosts(); // newest first, no drafts in production
+// Every tag used in any post, once each. A Set drops duplicates.
+const tags = [...new Set(posts.flatMap((post) => post.data.tags))].sort();
+---
+
+<BaseLayout title="Writing" description="Debugging stories, design decisions and things I learned the hard way.">
+  <div class="page">
+    <header class="intro">
+      <span class="eyebrow">Writing</span>
+      <h1>Notes from production</h1>
+      <p class="lead">Debugging stories, design decisions and things I learned the hard way.</p>
+      <a class="more-link rss" href="/rss.xml"><Icon name="rss" size={14} />Subscribe via RSS</a>
+    </header>
+
+    {
+      tags.length > 0 && (
+        <div class="filters" role="group" aria-label="Filter by topic">
+          {['all', ...tags].map((tag) => (
+            <button type="button" class="pill" data-tag={tag} aria-pressed={tag === 'all' ? 'true' : 'false'}>
+              {tag === 'all' ? 'all' : `#${tag}`}
+            </button>
+          ))}
+        </div>
+      )
+    }
+
+    {
+      posts.length > 0 ? (
+        <div class="post-list">
+          {posts.map((post) => (
+            <div data-tags={post.data.tags.join(' ')}>
+              <PostRow post={post} showDescription />
+            </div>
+          ))}
+        </div>
+      ) : (
+        <p class="lead">No posts yet.</p>
+      )
+    }
+  </div>
+</BaseLayout>
+
+<script>
+  // Topic filter. Runs in the browser after the page loads. Without JS all posts stay visible.
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-tag]');
+  const rows = document.querySelectorAll<HTMLElement>('[data-tags]');
+
+  buttons.forEach((button) => {
+    button.addEventListener('click', () => {
+      const tag = button.dataset.tag;
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+      rows.forEach((row) => {
+        const rowTags = (row.dataset.tags ?? '').split(' ');
+        row.hidden = tag !== 'all' && !rowTags.includes(tag ?? '');
+      });
+    });
+  });
+</script>
+
+<style>
+  .page {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+  .intro {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .lead {
+    font-size: 18px;
+    line-height: 28px;
+    color: var(--text-2);
+    text-wrap: pretty;
+  }
+  .rss {
+    align-self: flex-start;
+    min-height: 32px;
+  }
+
+  /* Topic filter pills */
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .pill {
+    min-height: var(--touch);
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .pill:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .pill[aria-pressed='true'] {
+    background: var(--inverse-bg);
+    border-color: var(--inverse-bg);
+    color: var(--inverse-fg);
+  }
+</style>
