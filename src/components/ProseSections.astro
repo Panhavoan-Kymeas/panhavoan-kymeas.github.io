@@ -1,0 +1,66 @@
+---
+// Turns rendered Markdown into the page's rows, at build time: every "## " heading goes on
+// the left, and everything up to the next one goes on the right.
+//
+//   <ProseSections><Content /></ProseSections>
+//
+// Astro.slots.render() gives the slot as an HTML string. "<h2" can't appear inside
+// code blocks, because Astro writes "<" there as "&lt;".
+const html = await Astro.slots.render('default');
+const sections = html
+  .split(/(?=<h2[ >])/)
+  .filter((part) => part.startsWith('<h2'))
+  .map((part) => {
+    const end = part.indexOf('</h2>') + '</h2>'.length;
+    return { heading: part.slice(0, end), body: part.slice(end) };
+  });
+// set:html (below) outputs a string as HTML without escaping it.
+---
+
+{
+  sections.map(({ heading, body }) => (
+    <section class="row">
+      <Fragment set:html={heading} />
+      <div class="prose" set:html={body} />
+    </section>
+  ))
+}
+
+<style>
+  /* The HTML comes from a string, outside this component's scope: hence :global(). */
+  .prose {
+    min-width: 0;
+    padding-top: 2px; /* the first line sits level with the title */
+  }
+  .prose > :global(:is(p, ul, ol)) {
+    max-width: var(--text-width);
+    margin: 16px 0 0;
+  }
+  .prose > :global(h3) {
+    margin-top: 48px;
+  }
+  .prose > :global(h3 + p) {
+    margin-top: 8px;
+  }
+  .prose > :global(:is(.code-block, .panel, figure)) {
+    margin: 28px 0;
+  }
+  .prose > :global(:first-child) {
+    margin-top: 0;
+  }
+  .prose > :global(h3:first-child) {
+    margin-top: -2px;
+  }
+  /* A component's <script> may come after it, so skip those. */
+  .prose > :global(:nth-last-child(1 of :not(script))) {
+    margin-bottom: 0;
+  }
+  /* Lists: no bullets, the bold first words do that job. */
+  .prose > :global(ul) {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 0;
+    list-style: none;
+  }
+</style>

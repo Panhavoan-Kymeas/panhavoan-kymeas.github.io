@@ -1,0 +1,154 @@
+---
+// BookEase: two people book the same time and only one gets it. The replies are the ones
+// the real API sends. It's an animation: nothing is sent anywhere.
+// Without JavaScript it shows the result, without the button.
+const people = [
+  { name: 'Sophea', result: '201 Created', state: 'won' },
+  { name: 'Dara', result: '409 SLOT_UNAVAILABLE', state: 'lost' },
+];
+---
+
+<div class="panel" data-booking-demo>
+  <p class="soft"><span class="method">POST</span> /api/v1/appointments<br />Two people, the same 10:00</p>
+  <div class="requests">
+    {
+      people.map(({ name, result, state }) => (
+        <div class="request" data-request={name} data-state={state}>
+          <p>
+            <span class="name">{name}</span>
+            <span class="result" data-result>{result}</span>
+          </p>
+          <div class="track">
+            <div class="bar" />
+          </div>
+        </div>
+      ))
+    }
+  </div>
+  <div class="actions">
+    <button type="button" class="btn" hidden>Send both</button>
+    <p class="status" aria-live="polite">Sophea got it. Dara is told the time is no longer available.</p>
+  </div>
+</div>
+
+<style>
+  .method {
+    color: var(--code-keyword);
+  }
+  .requests {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    margin: 24px 0;
+  }
+  .request p {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 16px;
+  }
+  .name {
+    color: var(--ink);
+  }
+  .track {
+    height: 10px;
+    margin-top: 6px;
+    border-radius: 5px;
+    background: var(--line);
+    overflow: hidden;
+  }
+  .bar {
+    height: 100%;
+    border-radius: 5px;
+    background: var(--color);
+  }
+  /* The first request is answered halfway. The second waits for it, so it takes twice as long. */
+  .request {
+    --color: var(--teal);
+  }
+  .result {
+    color: var(--soft);
+  }
+  [data-state='reset'] .bar {
+    width: 0;
+  }
+  [data-state='first'] .bar,
+  [data-state='won'] .bar {
+    width: 55%;
+    transition: width 0.7s linear;
+  }
+  [data-state='second'] .bar,
+  [data-state='lost'] .bar {
+    width: 100%;
+    transition: width 1.4s linear;
+  }
+  [data-state='won'] {
+    --color: var(--ok);
+  }
+  [data-state='lost'] {
+    --color: var(--no);
+  }
+  [data-state='won'] .result,
+  [data-state='lost'] .result {
+    color: var(--color);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 20px;
+  }
+  .status {
+    flex: 1 1 220px;
+    display: flex;
+    align-items: center;
+    min-height: var(--touch); /* the same height for one or two lines, so nothing jumps */
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 22px;
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-booking-demo]').forEach((demo) => {
+    const requests = [...demo.querySelectorAll<HTMLElement>('[data-request]')];
+    const button = demo.querySelector('button')!;
+    const status = demo.querySelector('.status')!;
+    let timers: number[] = [];
+
+    const show = (request: HTMLElement, state: string, result: string) => {
+      request.dataset.state = state;
+      request.querySelector('[data-result]')!.textContent = result;
+    };
+
+    button.addEventListener('click', () => {
+      timers.forEach(clearTimeout);
+      const [first, second] = Math.random() < 0.5 ? requests : [...requests].reverse();
+      const answerFirst = () => {
+        show(first, 'won', '201 Created');
+        show(second, 'second', 'waiting');
+      };
+      const answerSecond = () => {
+        show(second, 'lost', '409 SLOT_UNAVAILABLE');
+        status.textContent = `${first.dataset.request} got it. ${second.dataset.request} is told the time is no longer available.`;
+      };
+
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        answerFirst();
+        answerSecond();
+        return;
+      }
+      requests.forEach((request) => show(request, 'reset', 'sending'));
+      status.textContent = 'The second request waits until the first one is saved.';
+      timers = [
+        window.setTimeout(() => {
+          show(first, 'first', 'sending');
+          show(second, 'second', 'sending');
+        }, 40),
+        window.setTimeout(answerFirst, 760),
+        window.setTimeout(answerSecond, 1460),
+      ];
+    });
+    button.hidden = false;
+  });
+</script>

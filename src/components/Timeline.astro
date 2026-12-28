@@ -1,40 +1,34 @@
 ---
-// Jobs, newest first. Jobs in a row at the same company are shown under one name
-// and joined by a line; the current one has a green dot (home page).
-import type { Experience } from '../data/site';
-import { formatPeriod, isCurrent, joinPeriods } from '../lib/period';
+// Work, drawn like a git graph: each role is a dot on the main line, newest on top.
+// A role with `branch: true` sits on its own line that splits off the role below it.
+import type { Job } from '../data/site';
 
 interface Props {
-  jobs: Experience[];
-}
-
-const companies: { company: string; roles: Experience[] }[] = [];
-for (const job of Astro.props.jobs) {
-  const last = companies.at(-1);
-  if (last?.company === job.company) last.roles.push(job);
-  else companies.push({ company: job.company, roles: [job] });
+  jobs: Job[]; // newest first
 }
 ---
 
 {
-  companies.map(({ company, roles }) => (
-    <div class="company">
-      <div class="entry-head company-head">
+  Astro.props.jobs.map(({ company, period, about, roles }) => (
+    <div class="job">
+      <div class="entry">
         <h3>{company}</h3>
-        {roles.length > 1 && (
-          <span class="entry-period">{joinPeriods(roles[roles.length - 1].period, roles[0].period)}</span>
-        )}
+        <span class="date">{period}</span>
       </div>
+      <p>{about}</p>
       <ol>
-        {roles.map(({ role, period, result }) => (
-          <li class:list={{ current: isCurrent(period) }}>
-            <div class="role">
-              <div class="entry-head">
-                <strong class="entry-title">{role}</strong>
-                <span class="entry-period">{formatPeriod(period)}</span>
-              </div>
-              <p class="entry-text">{result}</p>
+        {roles.map((role) => (
+          <li class:list={{ branch: role.branch }}>
+            {role.branch && (
+              <svg aria-hidden="true" width="26" height="50" viewBox="0 0 26 50">
+                <path d="M21 0C21 28 6 20 6 50" fill="none" stroke="currentColor" stroke-width="2" />
+              </svg>
+            )}
+            <div class="entry">
+              <h4 class="entry-title">{role.title}</h4>
+              <span class="date">{role.period}</span>
             </div>
+            <p class="text">{role.text}</p>
           </li>
         ))}
       </ol>
@@ -43,62 +37,65 @@ for (const job of Astro.props.jobs) {
 }
 
 <style>
-  .company + .company {
-    margin-top: 28px;
-  }
-  .company-head {
-    padding-bottom: 14px;
-    border-bottom: 1px solid var(--border);
+  .job + .job {
+    margin-top: 48px;
   }
   h3 {
-    font-size: 16px;
-    font-weight: 600;
-    line-height: 24px;
+    font-size: 22px;
+  }
+  .job > p {
+    margin-top: 2px;
+  }
+  .text {
+    max-width: 600px;
+    margin-top: 4px;
   }
   ol {
-    margin: 0;
+    margin: 32px 0 0;
     padding: 0;
     list-style: none;
   }
   li {
+    --line-color: var(--teal);
+    --x: 6px; /* center of this role's line */
     position: relative;
-    padding-left: 26px; /* room for the line and dots */
+    padding: 0 0 32px 52px;
   }
-  .role {
-    padding: 16px 0;
-  }
-  li + li .role {
-    border-top: 1px solid var(--border); /* starts at the text, so the timeline isn't crossed */
-  }
-  li:last-child .role {
+  li:last-child {
     padding-bottom: 0;
   }
-  /* The line runs from each dot to the next one, so the last job has none. */
-  li:not(:last-child)::before {
+  li.branch {
+    --line-color: var(--pop);
+    --x: 21px;
+  }
+  /* The dot, level with the title. */
+  li::before {
     content: '';
     position: absolute;
-    left: 5px;
-    top: 34px;
-    bottom: -23px;
-    width: 2px;
-    background: var(--border-strong);
+    left: calc(var(--x) - 7px);
+    top: 7px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--line-color);
   }
-  li::after {
+  /* The line down to the next dot. A branch's line stops early: the curve does the rest. */
+  li:not(:last-child)::after {
     content: '';
+    position: absolute;
+    left: calc(var(--x) - 1px);
+    top: 14px;
+    bottom: -14px;
+    width: 2px;
+    background: var(--line-color);
+  }
+  li.branch::after {
+    bottom: 37px;
+  }
+  svg {
     position: absolute;
     left: 0;
-    top: 22px; /* centered on the title's first line */
-    width: 12px;
-    height: 12px;
-    border: 2px solid var(--muted);
-    border-radius: 50%;
-    background: var(--bg);
-  }
-  li + li::after {
-    top: 23px; /* + the 1px separator */
-  }
-  li.current::after {
-    border-color: var(--ok);
-    background: var(--ok);
+    bottom: -13px;
+    color: var(--line-color);
   }
 </style>

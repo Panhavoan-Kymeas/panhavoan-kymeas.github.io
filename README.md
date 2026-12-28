@@ -1,6 +1,6 @@
 # Portfolio
 
-A backend engineer's portfolio styled like API docs, built with [Astro](https://astro.build).
+My portfolio: work, projects and studies. Built with [Astro](https://astro.build).
 
 ## Quick start
 
@@ -15,11 +15,11 @@ npm run preview   # serve the build locally
 
 ## Where things live
 
-- `src/data/site.ts`: personal details, work experience and education
+- `src/data/site.ts`: personal details, work, studies, awards and tools
 - `src/content/projects/`: one file per project page
 - `src/content/blog/`: posts (`draft: true` keeps one off the live site)
-- `src/styles/tokens.css`: colors, spacing and fonts for the light and dark themes
-- `public/resume.pdf`: the résumé linked from the sidebar
+- `src/styles/tokens.css`: colors, spacing and fonts for the dark and light themes
+- `public/resume.pdf`: the résumé linked from the home page
 
 ## Deploy
 

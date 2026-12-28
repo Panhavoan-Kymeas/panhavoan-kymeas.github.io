@@ -1,86 +1,68 @@
 ---
-// Role / Timeline / Status / AI-assisted in a row, and the stack as tags, at the top of a project page.
-import Icon from './Icon.astro';
-import type { IconName } from '../lib/icons';
-
+// The facts at the top of a project page: a label above each value, then what it's built with.
 interface Props {
   role: string;
   timeline: string;
   stack: string[];
-  status?: string; // e.g. "In production"
+  platform?: string; // e.g. "Android"
+  status?: string; // e.g. "Runs locally"
   aiAssisted?: string; // e.g. "With Claude"
+  links: { source?: string; demo?: string; docs?: string };
 }
 
-const { role, timeline, stack, status, aiAssisted } = Astro.props;
+const { role, timeline, stack, platform, status, aiAssisted, links } = Astro.props;
 
-const facts: { label: string; icon: IconName; value: string }[] = [
-  { label: 'Role', icon: 'user', value: role },
-  { label: 'Timeline', icon: 'calendar', value: timeline },
-  ...(status ? [{ label: 'Status', icon: 'clock' as const, value: status }] : []),
-  ...(aiAssisted ? [{ label: 'AI-assisted', icon: 'sparkle' as const, value: aiAssisted }] : []),
-];
+// Facts without a value are left out.
+const facts = [
+  { label: 'Made', value: timeline },
+  { label: 'Type', value: role },
+  { label: 'Runs on', value: platform },
+  { label: 'Status', value: status },
+  { label: 'AI-assisted', value: aiAssisted },
+  { label: 'Code', value: links.source && 'On GitHub', href: links.source },
+  { label: 'Demo', value: links.demo && 'Try it', href: links.demo },
+  { label: 'Docs', value: links.docs && 'Read them', href: links.docs },
+].filter((fact) => fact.value);
 ---
 
-<dl class="card facts" style={`--columns: ${facts.length}`}>
+<dl>
   {
-    facts.map((fact) => (
+    facts.map(({ label, value, href }) => (
       <div>
-        <dt>
-          <Icon name={fact.icon} size={14} />
-          {fact.label}
-        </dt>
-        <dd>{fact.value}</dd>
+        <dt>{label}</dt>
+        <dd>{href ? <a href={href} rel="noopener">{value}</a> : value}</dd>
       </div>
     ))
   }
   <div class="stack">
-    <dt><Icon name="layers" size={14} />Stack</dt>
-    <dd class="chips">{stack.map((item) => <span class="chip">{item}</span>)}</dd>
+    <dt>Built with</dt>
+    <dd class="mono">{stack.join(', ')}</dd>
   </div>
 </dl>
 
 <style>
-  .facts {
-    margin: 0;
+  dl {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr)); /* phones: two by two */
-  }
-  @container content (min-width: 600px) {
-    .facts {
-      grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
-    }
-  }
-  .facts > div {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    padding: 14px 20px;
-  }
-  .facts > .stack {
-    grid-column: 1 / -1;
-    gap: 8px;
-    padding-bottom: 16px;
-    border-top: 1px solid var(--border);
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 20px 32px;
+    margin-top: 32px;
   }
   dt {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--muted);
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    white-space: nowrap;
+    color: var(--soft);
   }
-  dd {
-    margin: 0;
-    font-size: 16px;
-    line-height: 24px;
+  .stack {
+    grid-column: 1 / -1;
   }
-  .chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
+  .stack dd {
+    font-size: 15px;
+  }
+  a {
+    padding-block: 11px; /* a 44px tap area without moving anything */
+  }
+  @media (max-width: 760px) {
+    dl {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
   }
 </style>

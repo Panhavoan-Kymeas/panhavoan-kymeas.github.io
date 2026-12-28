@@ -1,0 +1,96 @@
+---
+// Contact, at the bottom of every page (id="contact").
+// The home page gets the full version, other pages one line with the same links.
+import { site } from '../data/site';
+
+interface Props {
+  full?: boolean;
+}
+
+const { full = false } = Astro.props;
+---
+
+<footer id="contact">
+  <div class:list={['wrap', full ? 'full' : 'short']}>
+    {
+      full ? (
+        <div>
+          <h2>{site.contactTitle}</h2>
+          <p class="email">
+            <a href={`mailto:${site.email}`}>{site.email}</a>
+          </p>
+          {/* The script below swaps the city and offset for the time there. */}
+          <p>
+            I reply within {site.replyTime}<span data-clock data-city={site.city} data-time-zone={site.timeZone}>{`, from ${site.city} (${site.utcOffset}).`}</span>
+          </p>
+        </div>
+      ) : (
+        <p class="links">
+          <a href={`mailto:${site.email}`}>{site.email}</a>
+        </p>
+      )
+    }
+    <div class="links">
+      {full ? <a href={site.resume}>Résumé</a> : <a href="/">Home</a>}
+      <a href={site.socials.github} rel="noopener">GitHub</a>
+      <a href={site.socials.linkedin} rel="noopener">LinkedIn</a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  footer {
+    background: var(--panel);
+  }
+  .full {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 32px;
+    align-items: end;
+    padding-block: 56px;
+  }
+  .full .links {
+    margin-bottom: -9px; /* the text, not its 44px box, lines up with the last line on the left */
+  }
+  .short {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 32px;
+    padding-block: 36px;
+  }
+  h2 {
+    font-size: 26px;
+    line-height: 1.35;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+  .email {
+    margin: 18px 0 10px;
+    font-family: var(--font-mono);
+    font-size: 18px;
+  }
+  a {
+    overflow-wrap: anywhere;
+  }
+  @media (max-width: 760px) {
+    .full {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
+
+<script>
+  // "I reply within a few days. It's 18:27 in Phnom Penh right now."
+  const clock = document.querySelector<HTMLElement>('[data-clock]');
+  if (clock) {
+    const { city, timeZone } = clock.dataset;
+    const format = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone });
+    const tick = () => {
+      clock.textContent = `. It’s ${format.format(new Date())} in ${city} right now.`;
+    };
+    tick();
+    setInterval(tick, 30_000);
+  }
+</script>

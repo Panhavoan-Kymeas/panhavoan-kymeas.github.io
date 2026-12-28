@@ -2,86 +2,58 @@
  * Design tokens. Every color on the site comes from these variables:
  * never hard-code a color in a component, add or reuse a token here.
  *
- * The theme is chosen by <html data-theme="light|dark">, set before paint
- * by the inline script in BaseLayout.astro.
+ * Dark is the default. The theme is <html data-theme="dark|light">, set before
+ * paint by ThemeInit.astro.
  */
 
 :root,
-[data-theme='light'] {
-  --bg: #fafaf9;
-  --sidebar: #f3f3f0;
-  --surface: #ffffff; /* cards, tables */
-  --border: #e4e4e0;
-  --border-strong: #d6d6d1;
-  --text: #16181d;
-  --text-2: #3d4149; /* body copy */
-  --text-post: #2a2d33; /* article body */
-  --muted: #5c6069; /* labels, dates */
-  --accent: #1f5fd6;
-  --accent-soft: #eef3fd; /* icon tiles, active nav item */
-  --ok: #187634; /* availability, improvements (design: #1a7f37, darkened for 4.5:1 on --ok-soft) */
-  --ok-soft: #e6f4ea;
-  --get-bg: #e3eeff;
-  --get-fg: #1d4fb8;
-  --post-bg: #fff0e0;
-  --post-fg: #8a4500;
-  --note-border: #d6e4ff;
-  --note-bg: #f0f5ff;
-  --note-fg: #1d3a70;
-  --inverse-bg: #16181d; /* selected pills, primary buttons */
-  --inverse-fg: #ffffff;
-  --code-bg: #16181d;
-  --code-fg: #e6e8eb;
-  --code-border: #2a313b; /* code block header line */
-  --code-muted: #8b949e; /* code block file name */
-  color-scheme: light;
+[data-theme='dark'] {
+  --bg: #0f1517;
+  --panel: #161f22; /* code, demos, picture backgrounds, footer */
+  --line: #28363a; /* separators and outlines */
+  --ink: #f0f5f5; /* headings, names */
+  --text: #c8d3d5; /* body copy */
+  --soft: #8fa0a4; /* labels, dates, captions */
+  --link: #7ccbd1;
+  --teal: #4fb0b7; /* main line of the work graph, bars */
+  --pop: #f6b72c; /* the one bright color: cursor, buttons, branch line */
+  --on-pop: #14201f; /* text on --pop */
+  --ok: #86cf93;
+  --no: #f29a84;
+  --code-keyword: #7ccbd1;
+  --code-string: #f2c263;
+  --code-function: #b9d9a6;
+  color-scheme: dark;
 }
 
-[data-theme='dark'] {
-  --bg: #0d1117;
-  --sidebar: #11161d;
-  --surface: #161b22;
-  --border: #262d36;
-  --border-strong: #3a424d;
-  --text: #e6e8eb;
-  --text-2: #b8c0ca;
-  --text-post: #d0d6dd;
-  --muted: #8b949e;
-  --accent: #6ca4ff;
-  --accent-soft: #14213a;
-  --ok: #3fb950;
-  --ok-soft: #12261a;
-  --get-bg: #15294a;
-  --get-fg: #8db8ff;
-  --post-bg: #3a2410;
-  --post-fg: #ffb86b;
-  --note-border: #23406e;
-  --note-bg: #121f36;
-  --note-fg: #b9d2ff;
-  --inverse-bg: #e6e8eb;
-  --inverse-fg: #0d1117;
-  --code-bg: #1c2129;
-  --code-fg: #e6e8eb;
-  --code-border: #2a313b;
-  --code-muted: #8b949e;
-  color-scheme: dark;
+[data-theme='light'] {
+  --bg: #ffffff;
+  --panel: #f2f6f6;
+  --line: #d5e0e1;
+  --ink: #0c2f36;
+  --text: #2a3f45;
+  --soft: #566a70;
+  --link: #0e6470;
+  --teal: #2b8891;
+  --ok: #1f6f3a;
+  --no: #b03a1e;
+  --code-keyword: #0e6470;
+  --code-string: #875a00;
+  --code-function: #3f6b26;
+  color-scheme: light;
 }
 
 /* Non-color tokens: fonts, radii, layout sizes. */
 :root {
-  --font-sans: 'Inter', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
 
-  --radius-sm: 4px; /* method badges (the design uses 4px) */
-  --radius: 6px; /* buttons, nav links */
-  --radius-md: 8px; /* nav items, inputs, small tiles */
-  --radius-lg: 10px; /* avatar, icon tiles */
-  --radius-xl: 12px; /* cards, code blocks, tables */
-  --radius-2xl: 14px; /* contact box, large icon tile */
+  --radius-sm: 6px; /* buttons */
+  --radius: 10px; /* panels, pictures */
 
-  --sidebar-width: 260px;
-  --content-width: 960px; /* every page, so the left edge never moves */
-  --article-width: 680px;
-  --section-gap: 52px;
+  --page-width: 1088px; /* text width of every page, without the side padding */
+  --page-pad: 32px; /* 20px on phones, see global.css */
+  --label-width: 216px; /* section titles on the left */
+  --text-width: 680px; /* longest line of running text */
   --touch: 44px; /* minimum touch target */
 }

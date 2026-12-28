@@ -1,0 +1,61 @@
+---
+// Two bars comparing a number before and after a change. In .mdx files:
+//   <BeforeAfter before={11.5} after={0.4} unit="ms" note="Measured on …" />
+interface Props {
+  before: number;
+  after: number;
+  unit: string;
+  note?: string;
+}
+
+const { before, after, unit, note } = Astro.props;
+const longest = Math.max(before, after);
+const rows = [
+  { label: 'Before', value: before, class: 'before' },
+  { label: 'After', value: after, class: 'after' },
+];
+---
+
+<div class="panel">
+  {
+    rows.map(({ label, value, class: name }) => (
+      <div class="measure">
+        <p>
+          <span>{label}</span>
+          <span>
+            {value} {unit}
+          </span>
+        </p>
+        <div class={`bar ${name}`} style={`width: ${(100 * value) / longest}%`} />
+      </div>
+    ))
+  }
+  {note && <p class="note">{note}</p>}
+</div>
+
+<style>
+  .measure p {
+    display: flex;
+    justify-content: space-between;
+  }
+  .measure + .measure {
+    margin-top: 14px;
+  }
+  .bar {
+    height: 10px;
+    min-width: 10px;
+    margin-top: 4px;
+    border-radius: 5px;
+  }
+  .before {
+    background: var(--teal);
+  }
+  .after {
+    background: var(--pop);
+  }
+  .note {
+    margin-top: 18px;
+    font-size: 14px;
+    color: var(--soft);
+  }
+</style>

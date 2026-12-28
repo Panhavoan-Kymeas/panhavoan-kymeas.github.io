@@ -3,183 +3,117 @@
 import { render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Callout from '../../components/Callout.astro';
-import Icon from '../../components/Icon.astro';
 import { formatDate } from '../../lib/date';
 import { readingTime } from '../../lib/reading-time';
 import { getPosts } from '../../lib/content';
 
-// Posts are newest first, so `next` is the next one down the list (older).
 export async function getStaticPaths() {
   const posts = await getPosts();
-  return posts.map((post, i) => ({
-    params: { slug: post.id },
-    props: { post, prev: posts[i - 1], next: posts[i + 1] },
-  }));
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
 }
 
 interface Props {
   post: CollectionEntry<'blog'>;
-  prev?: CollectionEntry<'blog'>;
-  next?: CollectionEntry<'blog'>;
 }
 
-const { post, prev, next } = Astro.props;
+const { post } = Astro.props;
 const { title, description, date, tags } = post.data;
-const minutes = readingTime(post.body ?? ''); // `body` is the raw Markdown
 
 // render() turns the Markdown body into a <Content /> component.
 const { Content } = await render(post);
 ---
 
 <BaseLayout title={title} description={description} ogType="article">
-  <article class="post">
-    <nav aria-label="Breadcrumb" class="crumbs">
-      <a href="/"><Icon name="home" size={14} />Home</a>
-      <Icon name="chevron-right" size={14} />
-      <a href="/writing">Writing</a>
-      <Icon name="chevron-right" size={14} />
-      <span aria-current="page">{post.id}</span>
-    </nav>
-
-    <div class="meta">
-      <span class="meta-item">
-        <Icon name="calendar" size={14} />
+  <article>
+    <header class="page-head">
+      <h1>{title}</h1>
+      <p class="lead">{description}</p>
+    </header>
+    <div class="row">
+      <div class="meta">
         <time datetime={date.toISOString().slice(0, 10)}>{formatDate(date, 'long')}</time>
-      </span>
-      <span class="meta-item">
-        <Icon name="clock" size={14} />
-        {minutes} min read
-      </span>
-      {tags.map((tag) => <span class="tag">#{tag}</span>)}
+        <span>{readingTime(post.body ?? '')} min read</span>
+        <span>{tags.join(', ')}</span>
+        <a href="/writing">All posts</a>
+      </div>
+      <div class="post">
+        {/* `components` lets .mdx posts use <Callout> without importing it. */}
+        <Content components={{ Callout }} />
+      </div>
     </div>
-    <h1>{title}</h1>
-    <p class="lead">{description}</p>
-
-    {/* `components` lets .mdx posts use <Callout> without importing it. */}
-    <Content components={{ Callout }} />
-
-    <nav aria-label="More posts" class="pager">
-      {
-        prev ? (
-          <a href={`/writing/${prev.id}`}>
-            <Icon name="arrow-left" size={18} />
-            <span class="pager-text">
-              <span class="pager-label">Previous post</span>
-              <span class="pager-title">{prev.data.title}</span>
-            </span>
-          </a>
-        ) : (
-          <a href="/writing">
-            <Icon name="arrow-left" size={18} />
-            <span class="pager-text">
-              <span class="pager-label">All posts</span>
-              <span class="pager-title">Writing</span>
-            </span>
-          </a>
-        )
-      }
-      {
-        next && (
-          <a href={`/writing/${next.id}`} class="pager-next">
-            <span class="pager-text">
-              <span class="pager-label">Next post</span>
-              <span class="pager-title">{next.data.title}</span>
-            </span>
-            <Icon name="arrow-right" size={18} />
-          </a>
-        )
-      }
-    </nav>
   </article>
 </BaseLayout>
 
 <style>
-  .post {
-    width: 100%;
-    max-width: var(--article-width);
-    margin-inline: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
+  h1 {
+    max-width: 900px;
+    font-size: 34px;
+    text-wrap: balance;
+  }
+  .page-head {
+    padding-bottom: 40px;
   }
   .meta {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px 16px;
-    margin-top: 16px;
+    flex-direction: column;
     font-family: var(--font-mono);
-    font-size: 13px;
-    color: var(--muted);
+    font-size: 15px;
+    color: var(--soft);
   }
-  .meta-item {
-    display: inline-flex;
+  .meta a {
+    display: flex;
     align-items: center;
-    gap: 6px;
-  }
-  .tag {
-    color: var(--accent);
-  }
-  h1 {
-    font-size: 36px;
-  }
-  .lead {
-    font-size: 18px;
-    line-height: 28px;
-    color: var(--text-2);
-    text-wrap: pretty;
+    min-height: var(--touch);
   }
 
-  /* The Markdown body sits directly in the article. Its HTML comes from
-     <Content />, outside this component's scope, so selectors need :global(). */
+  /* The Markdown body. Its HTML comes from <Content />, outside this component's
+     scope, so the selectors need :global(). */
+  .post {
+    min-width: 0;
+    max-width: var(--text-width);
+  }
+  .post > :global(*) {
+    margin: 20px 0 0;
+  }
   .post > :global(h2) {
-    font-size: 22px;
-    margin-top: 20px;
+    margin-top: 48px;
   }
   .post > :global(h3) {
-    font-size: 18px;
-    font-weight: 600;
-    margin-top: 8px;
+    margin-top: 32px;
   }
-  .post > :global(p),
-  .post > :global(ul),
-  .post > :global(ol),
-  .post > :global(blockquote) {
-    margin: 0;
-    font-size: 17px;
-    line-height: 1.75;
-    color: var(--text-post);
+  .post > :global(:is(h2, h3) + *) {
+    margin-top: 10px;
   }
-  .post > :global(ul),
-  .post > :global(ol) {
+  .post > :global(:is(.code-block, .panel, .callout)) {
+    margin-block: 28px;
+  }
+  .post > :global(:first-child) {
+    margin-top: 0;
+  }
+  .post :global(:is(ul, ol)) {
     padding-left: 22px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
+  }
+  .post :global(li + li) {
+    margin-top: 8px;
   }
   .post > :global(blockquote) {
     padding-left: 18px;
-    border-left: 3px solid var(--border-strong);
+    border-left: 2px solid var(--teal);
   }
-  .post :global(p a),
-  .post :global(li a) {
-    color: var(--accent);
-    text-decoration: underline;
-  }
-  .post > :global(.code-block pre.astro-code) {
-    padding: 20px;
-    font-size: 14px;
-  }
-  .post > :global(.callout) {
-    font-size: 16px;
-  }
-  .post > :global(img) {
+  .post :global(img) {
     max-width: 100%;
     height: auto;
-    border-radius: var(--radius-md);
+    border-radius: var(--radius);
   }
 
-  .pager {
-    margin-top: 32px;
+  @media (max-width: 760px) {
+    h1 {
+      font-size: 26px;
+    }
+    .meta {
+      flex-flow: row wrap;
+      align-items: center;
+      gap: 0 20px;
+    }
   }
 </style>

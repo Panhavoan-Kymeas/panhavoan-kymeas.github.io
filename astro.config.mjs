@@ -25,7 +25,6 @@ const codeHeader = {
     const text = (value) => ({ type: 'text', value });
 
     const header = el('div', { className: ['code-header'] }, [
-      el('span', { className: ['code-icon'], ariaHidden: 'true' }),
       el('span', { className: ['code-title'] }, [text(label)]),
       el('button', { type: 'button', className: ['code-copy'], dataCopy: '', hidden: true }, [
         el('span', { dataCopyLabel: '' }, [text('Copy')]),
@@ -46,12 +45,9 @@ export default defineConfig({
 
   markdown: {
     shikiConfig: {
-      // Astro highlights code at build time with Shiki (no client JS).
-      // Two themes are emitted as CSS variables; global.css picks one
-      // based on <html data-theme="...">. Code blocks sit on a dark
-      // background in both site themes (as in the design), so both are dark themes.
-      themes: { light: 'github-dark', dark: 'github-dark-dimmed' },
-      defaultColor: false,
+      // Astro highlights code at build time with Shiki (no client JS). This theme outputs
+      // --astro-code-* variables; global.css sets them from the design tokens.
+      theme: 'css-variables',
       wrap: false,
       transformers: [codeHeader],
     },

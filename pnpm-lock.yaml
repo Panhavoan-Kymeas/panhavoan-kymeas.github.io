@@ -17,12 +17,12 @@ importers:
       '@astrojs/sitemap':
         specifier: ^3.7.6
         version: 3.7.8
-      '@fontsource/inter':
-        specifier: ^5.3.0
-        version: 5.3.2
-      '@fontsource/jetbrains-mono':
-        specifier: ^5.3.0
-        version: 5.3.1
+      '@fontsource/ibm-plex-mono':
+        specifier: ^6.0.1
+        version: 6.0.1
+      '@fontsource/ibm-plex-sans':
+        specifier: ^6.0.1
+        version: 6.0.1
       astro:
         specifier: ^7.4.1
         version: 7.5.3(@types/node@26.6.12)(yaml@2.9.1)
@@ -301,11 +301,11 @@ packages:
   '@emnapi/wasi-threads@2.2.0':
     resolution: {integrity: sha512-JP7OYH38Q7+pyTAe14raZHLQIK7BDKbdwji+Xi3pcd/6QkJYQH3SX4wu6EplGrGJWRepoNzedfm0G3B9Z4e9Rw==}
 
-  '@fontsource/inter@5.3.2':
-    resolution: {integrity: sha512-I+pXQo1WKffhFiryhbijhnUhoTYAy5WXaAXrRWe7VzMFEKUyQEnSrbNB3IogsYpw1rD0RUNm5SzrV5CCuBMQ7w==}
+  '@fontsource/ibm-plex-mono@6.0.1':
+    resolution: {integrity: sha512-toZqdB27XPNgxVFgI9Tb+plJW+bYpppIKFObbFZCG31Vf5RC3e5xvRK1n7vxTTVGf3Z7qfHvFmTZ/GaawWpY5w==}
 
-  '@fontsource/jetbrains-mono@5.3.1':
-    resolution: {integrity: sha512-3OfoLKmS/+uhTMWUhJRlrzkw/1L0fFQ76nMa6KEa4XooF2vI1h8kFIf2G7LOt9GMiYnXWHBfFKwDjrpjqy/5bQ==}
+  '@fontsource/ibm-plex-sans@6.0.1':
+    resolution: {integrity: sha512-wTPzf1m8ZlElMjLSAC3MC7pG/uc08PmPVh7GOzvPD7JnzCbquYXCs+UBBN5eFHd603awNg5doO+W9ketYUh6pQ==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -1975,9 +1975,9 @@ snapshots:
     dependencies:
       tslib: 2.9.1
 
-  '@fontsource/inter@5.3.2': {}
+  '@fontsource/ibm-plex-mono@6.0.1': {}
 
-  '@fontsource/jetbrains-mono@5.3.1': {}
+  '@fontsource/ibm-plex-sans@6.0.1': {}
 
   '@img/colour@1.1.0':
     optional: true

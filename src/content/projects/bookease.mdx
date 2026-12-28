@@ -1,33 +1,30 @@
 ---
 title: "BookEase"
-summary: "A booking platform for businesses like salons and clinics. Customers pick a free slot, and the database makes sure nobody else can take it."
+summary: "A booking platform for places like salons and clinics. Customers pick a free time, and the database makes sure nobody else can take it."
 order: 2
 featured: true
-icon: "calendar"
-status: "Runs locally"
-aiAssisted: "With Claude"
 role: "Personal project"
 timeline: "Nov – Dec 2026"
+status: "Runs locally"
+aiAssisted: "With Claude"
 stack: ["FastAPI", "PostgreSQL", "Redis", "Celery", "React"]
 links:
   source: "https://github.com/Panhavoan-Kymeas/BookEase"
-  demo: ""
-  docs: ""
-architecture: ["react app", "fastapi", "postgres", "celery worker"]
-highlight: 2
-caption: "A booking and its confirmation email are saved in one transaction. A worker sends the email afterwards."
-example:
-  label: "Two people, one 10:00 slot"
-  rows:
-    - { name: "Customer A", result: "201 Booked", ok: true }
-    - { name: "Customer B", result: "409 Slot taken", ok: false }
-screenshots: []
-metrics:
-  - { label: "Availability query", value: "0.4 ms", change: "from 11.5 ms", direction: "down" }
-  - { label: "Test appointments", value: "584k" }
+cover:
+  - src: "./images/bookease-times.webp"
+    alt: "BookEase, choosing a free time on Monday 4 January, with 10:00 selected"
+screenshots:
+  - src: "./images/bookease-booking.webp"
+    alt: "The booking page, with Anna Lim chosen and a list of free times for each day"
+    caption: "Customers pick a free time (demo data)"
+  - src: "./images/bookease-calendar.webp"
+    alt: "The business calendar, with one column of appointments for each day"
+    caption: "The business sees its week (demo data)"
 ---
 
-import BookingDiagram from '../../components/BookingDiagram.astro';
+import BeforeAfter from '../../components/BeforeAfter.astro';
+import BookingDemo from '../../components/BookingDemo.astro';
+import StepLanes from '../../components/StepLanes.astro';
 
 ## The problem
 
@@ -41,7 +38,28 @@ Time adds its own trouble. A business that opens at 9:00 means 9:00 on its own c
 
 The rule lives in PostgreSQL as an exclusion constraint: one employee can't have two active appointments whose times overlap.
 
-<BookingDiagram />
+<StepLanes
+  lanes={[
+    {
+      name: 'Sophea',
+      steps: [
+        { title: 'INSERT', note: '10:00' },
+        { title: 'COMMIT', note: 'saved first' },
+        { title: '201', note: 'Created', state: 'ok' },
+      ],
+    },
+    {
+      name: 'Dara',
+      steps: [
+        { title: 'INSERT', note: '10:00' },
+        { title: 'waits', note: 'for Sophea’s', state: 'wait' },
+        { title: '409', note: 'SLOT_UNAVAILABLE', state: 'no' },
+      ],
+    },
+  ]}
+/>
+
+Both requests arrive at the same moment. PostgreSQL makes the second one wait until the first is saved, then refuses it.
 
 ```sql title="docs/DATABASE.md"
 ALTER TABLE appointments ADD CONSTRAINT appointments_no_overlap
@@ -52,7 +70,7 @@ ALTER TABLE appointments ADD CONSTRAINT appointments_no_overlap
   WHERE (status IN ('PENDING', 'CONFIRMED'));
 ```
 
-When two bookings collide, the second waits for the first to finish and is then rejected, and the customer is told the slot is gone. `blocked_until` includes any cleanup time after the service. Cancelled appointments don't count, so their slots open up again.
+The blocked time includes any cleanup after the service. Cancelled appointments don't count, so their slots open up again.
 
 Locking the employee's row for every booking would also work, but every piece of code that writes appointments would have to remember to do it. A constraint covers all of them.
 
@@ -68,10 +86,14 @@ Each booking request carries an idempotency key, saved in the same transaction a
 
 Tests send simultaneous bookings for the same slot to a real PostgreSQL database, and exactly one succeeds.
 
+<BookingDemo />
+
 Checking query plans on generated data also turned up a slow availability query. It wasn't using the constraint's index for the time range, and rewriting it to match the index made it about 28 times faster.
+
+<BeforeAfter before={11.5} after={0.4} unit="ms" note="Measured on 584,000 generated appointments" />
 
 ## What I'd change
 
-- **Production setup:** the Docker images are for development only, so it isn't ready to deploy.
-- **Browser tests:** the backend and the trickier frontend logic are tested, but no automated test clicks through a whole booking.
-- **Two open tabs:** if two tabs refresh a login at the same moment, the user can be logged out. A short grace period for the old token would fix it.
+- **Production setup.** The Docker images are for development only, so it isn't ready to deploy.
+- **Browser tests.** The backend and the trickier frontend logic are tested, but no automated test clicks through a whole booking.
+- **Two open tabs.** If two tabs refresh a login at the same moment, the user can be logged out. A short grace period for the old token would fix it.

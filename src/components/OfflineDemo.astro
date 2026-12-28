@@ -1,0 +1,93 @@
+---
+// Cooksy: which recipes open with and without internet. A small model of the app's rule,
+// not the app itself. Without JavaScript it shows the offline case, without the button.
+---
+
+<div class="panel" data-offline-demo>
+  <p class="soft">Opening a recipe<br />Internet: <span class="ink" data-net>off</span></p>
+  <ul>
+    <li>
+      <span><span class="ink">Tandoori chicken</span> <span class="soft">saved</span></span>
+      <span class="ok">opens from the phone</span>
+    </li>
+    <li>
+      <span><span class="ink">Tamiya</span> <span class="soft">not saved</span></span>
+      <span class="no" data-unsaved>needs internet</span>
+    </li>
+  </ul>
+  <div class="actions">
+    <button type="button" class="btn" hidden>Turn internet on</button>
+    <p class="status" aria-live="polite">Only the saved recipe opens.</p>
+  </div>
+</div>
+
+<style>
+  .ink {
+    color: var(--ink);
+  }
+  .ok {
+    color: var(--ok);
+  }
+  .no {
+    color: var(--no);
+  }
+  ul {
+    margin: 18px 0 16px;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 20px;
+    padding: 12px 0;
+    border-top: 1px solid var(--line);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 20px;
+  }
+  .btn {
+    min-width: 200px; /* the same for both labels */
+  }
+  .status {
+    flex: 1 1 220px;
+    display: flex;
+    align-items: center;
+    min-height: var(--touch);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 22px;
+  }
+  /* Phones: the answer always goes under the recipe, so the box keeps its height. */
+  @media (max-width: 480px) {
+    li {
+      flex-direction: column;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-offline-demo]').forEach((demo) => {
+    const button = demo.querySelector('button')!;
+    const net = demo.querySelector('[data-net]')!;
+    const unsaved = demo.querySelector('[data-unsaved]')!;
+    const status = demo.querySelector('.status')!;
+    let online = false;
+
+    button.addEventListener('click', () => {
+      online = !online;
+      net.textContent = online ? 'on' : 'off';
+      unsaved.textContent = online ? 'opens from the API' : 'needs internet';
+      unsaved.className = online ? 'ok' : 'no';
+      button.textContent = online ? 'Turn internet off' : 'Turn internet on';
+      status.textContent = online
+        ? 'Both open. The saved one still comes from the phone.'
+        : 'Only the saved recipe opens.';
+    });
+    button.hidden = false;
+  });
+</script>

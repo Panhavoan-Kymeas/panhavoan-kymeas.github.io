@@ -1,49 +1,41 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import Icon from '../../components/Icon.astro';
 import PostRow from '../../components/PostRow.astro';
 import { getPosts } from '../../lib/content';
 
 const posts = await getPosts(); // newest first, no drafts in production
 // Every tag used in any post, once each. A Set drops duplicates.
 const tags = [...new Set(posts.flatMap((post) => post.data.tags))].sort();
+const description = 'Notes on what I’m learning.';
 ---
 
-<BaseLayout title="Writing" description="Debugging stories, design decisions and things I learned the hard way.">
-  <div class="page">
-    <header class="intro">
-      <span class="eyebrow">Writing</span>
-      <h1>Notes on what I'm learning</h1>
-      <p class="lead">Debugging stories, design decisions and things I learned the hard way.</p>
-      <a class="more-link rss" href="/rss.xml"><Icon name="rss" size={14} />Subscribe via RSS</a>
-    </header>
+<BaseLayout title="Writing" description={description}>
+  <header class="page-head">
+    <h1>Writing</h1>
+    <p class="lead">{posts.length > 0 ? description : 'No posts yet.'}</p>
+    <p class="links"><a href="/rss.xml">RSS feed</a></p>
+  </header>
 
-    {
-      tags.length > 0 && (
-        <div class="filters" role="group" aria-label="Filter by topic">
-          {['all', ...tags].map((tag) => (
-            <button type="button" class="pill" data-tag={tag} aria-pressed={tag === 'all' ? 'true' : 'false'}>
-              {tag === 'all' ? 'all' : `#${tag}`}
-            </button>
-          ))}
-        </div>
-      )
-    }
-
-    {
-      posts.length > 0 ? (
-        <div class="post-list">
-          {posts.map((post) => (
-            <div data-tags={post.data.tags.join(' ')}>
-              <PostRow post={post} showDescription />
-            </div>
-          ))}
-        </div>
-      ) : (
-        <p class="lead">No posts yet.</p>
-      )
-    }
-  </div>
+  {
+    posts.length > 0 && (
+      <div class="posts">
+        {tags.length > 1 && (
+          <div class="filters" role="group" aria-label="Filter by topic">
+            {['all', ...tags].map((tag) => (
+              <button type="button" data-tag={tag} aria-pressed={tag === 'all' ? 'true' : 'false'}>
+                {tag}
+              </button>
+            ))}
+          </div>
+        )}
+        {posts.map((post) => (
+          <div data-tags={post.data.tags.join(' ')}>
+            <PostRow post={post} heading="h2" />
+          </div>
+        ))}
+      </div>
+    )
+  }
 </BaseLayout>
 
 <script>
@@ -64,51 +56,39 @@ const tags = [...new Set(posts.flatMap((post) => post.data.tags))].sort();
 </script>
 
 <style>
-  .page {
-    display: flex;
-    flex-direction: column;
-    gap: 32px;
+  .page-head {
+    padding-bottom: 24px;
   }
-  .intro {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
+  .page-head .links {
+    margin-top: 8px;
   }
-  .lead {
-    font-size: 18px;
-    line-height: 28px;
-    color: var(--text-2);
-    text-wrap: pretty;
+  .posts {
+    padding-bottom: 96px;
   }
-  .rss {
-    align-self: flex-start;
-    min-height: 32px;
-  }
-
-  /* Topic filter pills */
   .filters {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 10px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--line);
   }
-  .pill {
+  button {
     min-height: var(--touch);
     padding: 0 16px;
-    border-radius: 999px;
-    border: 1px solid var(--border-strong);
-    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: none;
     color: var(--text);
-    font-family: var(--font-mono);
-    font-size: 13px;
+    font: 15px var(--font-mono);
     cursor: pointer;
   }
-  .pill:hover {
-    border-color: var(--accent);
-    color: var(--accent);
+  button:hover {
+    border-color: var(--link);
+    color: var(--link);
   }
-  .pill[aria-pressed='true'] {
-    background: var(--inverse-bg);
-    border-color: var(--inverse-bg);
-    color: var(--inverse-fg);
+  button[aria-pressed='true'] {
+    border-color: var(--pop);
+    background: var(--pop);
+    color: var(--on-pop);
   }
 </style>

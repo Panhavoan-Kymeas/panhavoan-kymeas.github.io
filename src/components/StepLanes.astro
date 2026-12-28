@@ -1,0 +1,99 @@
+---
+// Two or more things happening side by side, step by step. In .mdx files:
+//   <StepLanes lanes={[{ name: 'Sophea', steps: [{ title: 'INSERT', note: '10:00' }, …] }, …]} />
+// A step can have `state`: "wait" (hollow dot, dashed line), "ok" (green) or "no" (red).
+interface Props {
+  lanes: {
+    name: string;
+    steps: { title: string; note: string; state?: 'wait' | 'ok' | 'no' }[];
+  }[];
+}
+---
+
+<div class="panel lanes">
+  {
+    Astro.props.lanes.map(({ name, steps }) => (
+      <div class="lane">
+        <strong>{name}</strong>
+        <ol>
+          {steps.map(({ title, note, state }) => (
+            <li class={state}>
+              <span class="title">{title}</span>
+              {/* A long name like SLOT_UNAVAILABLE may break after "_" on phones. */}
+              <span class="soft">{note.split(/(?<=_)/).map((part) => <Fragment>{part}<wbr /></Fragment>)}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  .lanes {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .lane {
+    --color: var(--teal);
+  }
+  .lane:nth-child(even) {
+    --color: var(--pop);
+  }
+  ol {
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    --dot: var(--color);
+    position: relative;
+    padding-left: 28px;
+  }
+  li:not(:last-child) {
+    min-height: 76px; /* the same in every lane, so steps line up */
+  }
+  li span {
+    display: block;
+  }
+  .title {
+    color: var(--ink);
+  }
+  li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 6px;
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--dot);
+    border-radius: 50%;
+    background: var(--dot);
+  }
+  li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 5px;
+    top: 18px;
+    bottom: -6px;
+    border-left: 2px solid var(--color);
+  }
+  .wait::before {
+    background: none;
+  }
+  li.wait:not(:last-child)::after {
+    border-left-style: dashed;
+  }
+  .ok {
+    --dot: var(--ok);
+  }
+  .no {
+    --dot: var(--no);
+  }
+  .ok .title,
+  .no .title {
+    color: var(--dot);
+  }
+</style>

@@ -1,25 +1,21 @@
 ---
-// Studies as a plain list: same rows as Timeline, without the timeline (home page).
+// Studies as plain rows with a line between them (home page).
 import type { Education } from '../data/site';
-import { formatPeriod } from '../lib/period';
 
 interface Props {
   entries: Education[]; // newest first
 }
-
-const { entries } = Astro.props;
 ---
 
 <ul>
   {
-    entries.map(({ degree, school, period, note }) => (
-      <li>
-        <div class="entry-head">
-          <strong class="entry-title">{degree}</strong>
-          <span class="entry-period">{formatPeriod(period)}</span>
+    Astro.props.entries.map(({ degree, school, period }) => (
+      <li class="entry">
+        <div>
+          <h3 class="entry-title">{degree}</h3>
+          <p>{school}</p>
         </div>
-        <p class="entry-text">{school}</p>
-        {note && <p class="entry-text">{note}</p>}
+        <span class="date">{period}</span>
       </li>
     ))
   }
@@ -28,12 +24,14 @@ const { entries } = Astro.props;
 <style>
   ul {
     margin: 0;
-    padding: 0;
+    padding: 2px 0 0;
     list-style: none;
   }
+  li:not(:last-child) {
+    padding-bottom: 16px;
+  }
   li + li {
-    margin-top: 14px;
-    padding-top: 14px;
-    border-top: 1px solid var(--border);
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
   }
 </style>

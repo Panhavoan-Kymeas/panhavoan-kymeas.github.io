@@ -1,23 +1,36 @@
 ---
-title: Cooksy
+title: "Cooksy"
 summary: "An Android app for finding recipes by category or country. The ones you save stay on your phone, so they open without internet."
 order: 3
 featured: true
-icon: phone
-role: University project
+role: "University project"
 timeline: "Nov 2025"
-stack: [Kotlin, Jetpack Compose, Room, Hilt, Retrofit]
+platform: "Android"
+stack: ["Kotlin", "Jetpack Compose", "Room", "Hilt", "Retrofit"]
 links:
   source: "https://github.com/Panhavoan-Kymeas/cooksy"
-architecture: [compose screen, viewmodel, repository, room + api]
-highlight: 2
-caption: "The repository decides whether a recipe comes from the phone or from the API."
-example:
-  label: "Opening a recipe offline"
-  rows:
-    - { name: "Saved to favorites", result: "Opens", ok: true }
-    - { name: "Not saved", result: "Needs internet", ok: false }
+device: "phone"
+cover:
+  - src: "./images/cooksy-home.webp"
+    alt: "Cooksy's home screen, with a suggested dessert and popular meals"
+  - src: "./images/cooksy-favorites.webp"
+    alt: "Cooksy's favorites screen, with saved recipes"
+screenshots:
+  - src: "./images/cooksy-home.webp"
+    alt: "Home screen with a suggested dessert, popular meals and categories"
+    caption: "Home, with suggestions"
+  - src: "./images/cooksy-explore.webp"
+    alt: "Explore screen with recipe photos and filters for category and area"
+    caption: "Explore, with filters"
+  - src: "./images/cooksy-favorites.webp"
+    alt: "Favorites screen with four saved recipes"
+    caption: "Favorites"
+  - src: "./images/cooksy-recipe-offline.webp"
+    alt: "Recipe page for Tandoori chicken with its ingredients and amounts"
+    caption: "Saved recipe, opened offline"
 ---
+
+import OfflineDemo from '../../components/OfflineDemo.astro';
 
 ## The problem
 
@@ -50,13 +63,15 @@ fun toggleFavorite(meal: Meal) {
 
 The screens never talk to the API or the database themselves. They ask a repository, and it knows where the data lives. When you open a recipe, the app looks on the phone first and only calls the API if the recipe isn't saved.
 
+<OfflineDemo />
+
 ## Results
 
 The app has a short introduction on first launch, a home screen with suggestions, an explore screen with filters for category and country, a favorites list, and a page for each recipe with its ingredients, steps and, if there is one, a link to a video.
 
 ## What I'd change
 
-- **Failed requests:** the recipe page doesn't handle a lost connection yet. It should show a message and a "Try again" button.
-- **Loading once:** the home screen downloads the full recipe list three times. Once is enough.
-- **Saving in one step:** a recipe and its ingredients are saved separately. They should be saved together or not at all.
-- **Tests:** there are none yet. I'd start with the favorites logic.
+- **Failed requests.** The recipe page doesn't handle a lost connection yet. It should show a message and a "Try again" button.
+- **Loading once.** The home screen downloads the full recipe list three times. Once is enough.
+- **Saving in one step.** A recipe and its ingredients are saved separately. They should be saved together or not at all.
+- **Tests.** There are none yet. I'd start with the favorites logic.

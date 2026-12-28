@@ -1,93 +1,31 @@
 ---
-// One post in a list: title, then date · reading time · tags, and an arrow.
-// Put several inside a <div class="post-list"> (styled in global.css as a card).
+// One post in a list: title and one line about it, date on the right.
 import type { CollectionEntry } from 'astro:content';
-import Icon from './Icon.astro';
 import { formatDate } from '../lib/date';
-import { readingTime } from '../lib/reading-time';
 
 interface Props {
-  post: CollectionEntry<'blog'>; // one entry from getCollection('blog')
-  showDescription?: boolean; // the one-line summary under the title
+  post: CollectionEntry<'blog'>; // one entry from getPosts()
+  heading?: 'h2' | 'h3'; // h3 under a section title, h2 right under the page title
 }
 
-const { post, showDescription = false } = Astro.props;
-const { title, description, date, tags } = post.data;
+const { post, heading: Heading = 'h3' } = Astro.props;
+const { title, description, date } = post.data;
 ---
 
-<a class="row" href={`/writing/${post.id}`}>
-  <span class="body">
-    <span class="title">{title}</span>
-    {showDescription && <span class="description">{description}</span>}
-    <span class="meta">
-      <span class="meta-item">
-        <Icon name="calendar" size={13} />
-        <time datetime={date.toISOString().slice(0, 10)}>{formatDate(date)}</time>
-      </span>
-      <span class="meta-item">
-        <Icon name="clock" size={13} />
-        {readingTime(post.body ?? '')} min read
-      </span>
-      {tags.map((tag) => <span class="tag">#{tag}</span>)}
-    </span>
-  </span>
-  <Icon name="arrow-right" size={18} class="go" />
-</a>
+<article class="entry">
+  <div>
+    <Heading class="entry-title"><a href={`/writing/${post.id}`}>{title}</a></Heading>
+    <p>{description}</p>
+  </div>
+  <time class="date" datetime={date.toISOString().slice(0, 10)}>{formatDate(date)}</time>
+</article>
 
 <style>
-  .row {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    padding: 18px 20px;
-    color: var(--text);
+  article {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--line);
   }
-  .row:hover {
-    background: var(--bg);
-    color: var(--text);
-  }
-  .row:hover .title {
-    color: var(--accent);
-  }
-  .body {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-  .title {
-    font-size: 17px;
-    font-weight: 500;
-  }
-  .description {
-    font-size: 15px;
-    line-height: 1.55;
-    color: var(--text-2);
-  }
-  .meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px 14px;
-    font-family: var(--font-mono);
-    font-size: 12px;
-    color: var(--muted);
-  }
-  .meta-item {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .tag {
-    color: var(--accent);
-  }
-  .go {
-    color: var(--muted);
-    transition: transform 0.15s;
-  }
-  .row:hover .go {
-    color: var(--accent);
-    transform: translateX(4px);
+  .entry-title {
+    font-family: var(--font-sans);
   }
 </style>
