@@ -1,5 +1,6 @@
 ---
 // A project in the grid on the home page and /projects: a picture, a few lines and two links.
+// The whole card is clickable: "How it works" is stretched over it, and "Source code" sits on top.
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 
@@ -24,12 +25,33 @@ const { title, summary, role, timeline, stack, links, device, cover } = project.
   </p>
   {/* The hidden project name tells the links apart when a screen reader lists them. */}
   <div class="links">
-    <a href={`/projects/${project.id}`}>How it works<span class="sr-only">: {title}</span></a>
-    {links.source && <a href={links.source} rel="noopener">Source code<span class="sr-only">: {title}</span></a>}
+    <a class="open" href={`/projects/${project.id}`}>How it works<span class="sr-only">: {title}</span></a>
+    {links.source && <a class="source" href={links.source} rel="noopener">Source code<span class="sr-only">: {title}</span></a>}
   </div>
 </article>
 
 <style>
+  article {
+    position: relative; /* .open stretches to this box */
+  }
+  .open::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .source {
+    position: relative;
+    z-index: 1;
+  }
+  /* Pointing at the card underlines its title, and nothing else. */
+  article:has(.open:hover) :is(h2, h3) {
+    text-decoration: underline 1px;
+    text-underline-offset: 5px;
+  }
+  .open:hover {
+    text-decoration-thickness: 1px;
+  }
+
   .cover {
     display: flex;
     justify-content: center;
